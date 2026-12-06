@@ -45,6 +45,43 @@
 #if defined(__wasm_simd128__)
 #include <wasm_simd128.h>
 #endif
+#ifndef PROF_MARK
+#define PROF_MARK 0          // profiling only: 1 = call the host import prof.mark(id) at section boundaries (fuel per section)
+#endif
+// ===== worst-frame fuel switches (all 0 = unchanged) =====
+#ifndef SELECT_SIMD
+#define SELECT_SIMD 0        // 1: select_top bins / skips 4 cells per SIMD op (same top-K, fewer instructions)
+#endif
+#ifndef LK_LAZY
+#define LK_LAZY 0            // 1: Lucas-Kanade fetches only the crop rows its iterations touch (same result)
+#endif
+#ifndef ROW_FAST
+#define ROW_FAST 0           // 1: filter row update with fused 3-column blocks and 4-float chunks (same upper-triangle values)
+#endif
+#ifndef INIT_DEFER
+#define INIT_DEFER 0         // 1: the start frame only ranks the grid; feature selection and cuts run on the next frame
+#endif
+#ifndef RANK_PRE
+#define RANK_PRE 0           // >0 (multiple of 4): the first RANK_PRE grid cells are ranked two frames before the top-up frame
+#endif
+#ifndef MIRROR_SIMD
+#define MIRROR_SIMD 0        // 1: covariance lower-triangle restore with 4x4 SIMD transposes (same copies)
+#endif
+#ifndef REKEY_CROP
+#define REKEY_CROP 0         // 1 (needs LK_LAZY): a feature's template re-cut reuses its LK crop of the same frame (same pixels)
+#endif
+#ifndef RANK_PRE4
+#define RANK_PRE4 0          // >0 (multiple of 4): the next RANK_PRE4 cells are ranked one frame before the top-up frame
+#endif
+#ifndef SCORE_LANES
+#define SCORE_LANES 0        // 1: candidate scoring loads its samples with load8_lane (same scores, fewer instructions)
+#endif
+#if PROF_MARK
+extern "C" __attribute__((import_module("prof"), import_name("mark"))) void prof_mark(int id);
+#define PMARK(i) prof_mark(i)
+#else
+#define PMARK(i) ((void)0)
+#endif
 
 namespace {
 
@@ -262,6 +299,98 @@ int calib_n = 0;
 Mat3 R_cal;            // MOVE_START: raw-gyro rotation since the first frame (body at c0 -> body now)
 double t_first = -1, cal_prev_t = -1;
 #endif
+// ---- robustness (learned_lin robustness; all off by default) ----
+#ifndef IMU_ALIGN
+#define IMU_ALIGN 0       // > 0: if the start specific force is more than IMU_ALIGN degrees from IMU +z (an IMU not mounted
+                          // like the simulator's), re-express the IMU in a virtual body frame whose +z is that direction
+#endif
+#ifndef SCALE_IMU
+#define SCALE_IMU 0       // > 0: metric scale of the parallax speed from the IMU (see si_update); value = mode
+#endif
+#ifndef ACC_LOG
+#define ACC_LOG 0         // host diagnostics: per-window speed / IMU log to stderr
+#endif
+#define SI_DR (SCALE_IMU || ACC_LOG)
+#ifndef SI_TAU
+#define SI_TAU 20.0       // s: memory of the IMU scale regression (exponential forgetting)
+#endif
+#ifndef SI_W0
+#define SI_W0 2.0         // (m/s)^2: weight of the prior depth SPEED_DEPTH in the IMU scale regression
+#endif
+#ifndef SI_LO
+#define SI_LO 1.5         // m: limits of the IMU-estimated depth
+#endif
+#ifndef SI_HI
+#define SI_HI 40.0
+#endif
+#ifndef SI_LAGS
+#define SI_LAGS 3         // pair each window with up to this many earlier windows
+#endif
+#ifndef SI_BIG_LO
+#define SI_BIG_LO 4.0     // m: IMU depth where the large-scene settings start to blend in ...
+#endif
+#ifndef SI_BIG_HI
+#define SI_BIG_HI 7.0     // m: ... and where they are fully on
+#endif
+#ifndef SI_VP_BIG
+#define SI_VP_BIG 1.0     // velocity-prior sigma factor in large scenes
+#endif
+#ifndef SI_SPD_BIG
+#define SI_SPD_BIG PAR_SPEED_REL   // relative sigma of the speed row in large scenes
+#endif
+#ifndef SI_DIMIN
+#define SI_DIMIN 0.3      // m/s: window pairs whose IMU velocity change is smaller are skipped (noise would bias the depth up)
+#endif
+#ifndef SI_T0
+#define SI_T0 0.0         // s: no regression pairs before this time after the first frame (attitude still settling)
+#endif
+#ifndef SI_HP
+#define SI_HP 3.0         // s: > 0: both velocity series are high-passed (minus their running mean, this time constant) before
+                          // differencing, so a constant acceleration error (linear velocity drift) cancels
+#endif
+#ifndef SI_LNORM
+#define SI_LNORM 0.0      // m: > 0: the learned multipliers see speed / max(1, IMU depth / SI_LNORM) (speeds relative to the scene size)
+#endif
+#ifndef SI_VPEXP
+#define SI_VPEXP 0.0      // velocity-prior sigma x max(1, IMU depth / SI_VPREF)^SI_VPEXP
+#endif
+#ifndef SI_VPREF
+#define SI_VPREF 3.5
+#endif
+#ifndef SI_COS
+#define SI_COS -2.0       // pairs whose vision and IMU velocity changes point apart (cosine below this) are skipped (scale-free outlier test)
+#endif
+#ifndef OUT_SCALE
+#define OUT_SCALE 0       // 1: output positions advance by k x the filter's motion, k = (IMU-scaled vision displacement / filter
+                          // displacement) blended in by si_big(); 2: k everywhere. The filter itself is unchanged.
+#endif
+#ifndef OUT_TAU
+#define OUT_TAU 20.0      // s: memory of k
+#endif
+#ifndef OUT_KMAX
+#define OUT_KMAX 3.0
+#endif
+#ifndef OUT_GAIN
+#define OUT_GAIN 1.0      // fraction of (k - 1) applied
+#endif
+#ifndef SI_SMALL
+#define SI_SMALL 0        // 1: the small-parallax update's depth also follows the IMU depth
+#endif
+#ifndef VP_CAP
+#define VP_CAP 0          // > 0 (m/s): the velocity prior's speed-relative sigma stops growing at this speed, and above it the
+                          // prior is applied even when it fails the chi-square gate (a runaway velocity is pulled back)
+#endif
+#ifndef V_RESET
+#define V_RESET 50.0      // m/s: estimated speeds above this restart the filter (state_ok)
+#endif
+bool row_nogate = false;  // VP_CAP: the current row skips the chi-square gate
+#ifndef IMU_SNAP
+#define IMU_SNAP 10       // IMU_ALIGN: within this many degrees of a signed IMU axis, rotate exactly onto that axis
+#endif
+#if IMU_ALIGN > 0
+bool al_on = false;
+Mat3 R_al;                // virtual body <- IMU
+#endif
 double sum_a[3], sum_a2[3], sum_g[3], sum_g2[3];
 
 int phase = 0;             // position in the window cycle (KF_LEN + SPLIT frames)
@@ -282,6 +411,72 @@ bool ad_bg_done = false;
 double diag9[13] = {0};
 int d10_rows = 0, d10_acc = 0, d10_kept = 0, d10_win = 0;
 int diag9_n = 0;
+#ifndef SD_ADAPT
+#define SD_ADAPT 0               // >0: SPEED_DEPTH follows the depth implied by the filter's displacement and the median flow ratio (1/SD_ADAPT per update), never below SPEED_DEPTH
+#endif
+#ifndef SD_MAX
+#define SD_MAX 20.0              // m: upper limit of the adapted depth
+#endif
+#ifndef SD_LO
+#define SD_LO SPEED_DEPTH        // m: lower limit of the adapted depth (default: grow-only from SPEED_DEPTH)
+#endif
+#ifndef SD_DMIN
+#define SD_DMIN 0.05             // m: window displacement needed for an adaptation step
+#endif
+#if SI_DR
+Vec3 v_dr{0, 0, 0}, p_dr{0, 0, 0};        // IMU-only dead reckoning (filter attitude + thrust bias, never corrected by vision)
+Vec3 p_dr_keyg[2], dr_dispg[2];           // dead-reckoned position at each group keyframe / displacement over its last window
+#define SI_KEY(g) (p_dr_keyg[g] = p_dr, dr_dispg[g] = Vec3{0, 0, 0})
+#if SCALE_IMU
+#define SI_NL 4
+Vec3 si_vv[SI_NL], si_vi[SI_NL];         // per window: vision velocity at unit depth / IMU dead-reckoned mean velocity (world)
+double si_t[SI_NL];
+int si_n = 0;
+double si_sii = 0, si_svi = 0;            // decayed sums of |dVi|^2 and dVv . dVi over window pairs
+double si_depth = SPEED_DEPTH;            // current IMU-scaled depth
+double ko_num = 0, ko_den = 0;            // OUT_SCALE: decayed sums of the measured / the filter's window displacement
+Vec3 po_w{0, 0, 0}, po_prev{0, 0, 0}; bool po_init = false;
+inline double si_big() {                  // 0 (room-sized depth) .. 1 (large scene)
+    const double k = (si_depth - SI_BIG_LO) / (SI_BIG_HI - SI_BIG_LO);
+    return k < 0 ? 0.0 : (k > 1 ? 1.0 : k);
+}
+// regress the vision velocity changes on the IMU velocity changes (IMU side is the clean one): depth = sum|dVi|^2 / sum dVv.dVi
+void si_update(Vec3 m, Vec3 Di, double T, double t) {
+    if (!(T > 0.1) || !std::isfinite(m.x + m.y + m.z + Di.x + Di.y + Di.z)) return;
+    Vec3 vv = scale(m, 1.0 / T), vi = scale(Di, 1.0 / T);
+    if (SI_HP > 0) {   // the same linear filter on both sides keeps vi = depth * vv
+        static Vec3 mv{0, 0, 0}, mi{0, 0, 0};
+        if (si_n == 0) { mv = vv; mi = vi; }
+        const double al = 1.0 - std::exp(-T / (SI_HP > 0 ? SI_HP : 1.0));
+        mv = add(mv, scale(sub(vv, mv), al)); mi = add(mi, scale(sub(vi, mi), al));
+        vv = sub(vv, mv); vi = sub(vi, mi);
+    }
+    const double dec = std::exp(-T / SI_TAU);
+    si_sii *= dec; si_svi *= dec;
+    for (int L = 1; L <= SI_LAGS && L <= si_n; L++) {
+        const int j = (si_n - L) % SI_NL;
+        if (si_t[j] - t_first < SI_T0) break;
+        if (t - si_t[j] > 0.35 * L + 0.1) continue;
+        const Vec3 dv = sub(vv, si_vv[j]), di = sub(vi, si_vi[j]);
+        const double d2 = dot(di, di);
+        if (d2 < SI_DIMIN * SI_DIMIN) continue;
+        const double c = dot(dv, di);
+        if (SI_COS > -1.5 && !(c > SI_COS * std::sqrt(d2 * dot(dv, dv)))) continue;
+        si_sii += d2; si_svi += c;
+    }
+    const int k = si_n % SI_NL;
+    si_vv[k] = vv; si_vi[k] = vi; si_t[k] = t; si_n++;
+    const double den = si_svi + SI_W0 / SPEED_DEPTH;
+    double d = den > 1e-9 ? (si_sii + SI_W0) / den : SI_HI;
+    if (!(d > SI_LO)) d = SI_LO;
+    if (d > SI_HI) d = SI_HI;
+    si_depth = d;
+}
+#endif
+#else
+#define SI_KEY(g) ((void)0)
+#endif
+static double sd_lz = 0.0;       // ln adapted depth (set in init)
 #if SPEED_NN
 #include "speednn.h"
 #endif
@@ -333,8 +528,38 @@ inline void axpy_n(PT* __restrict dst, PT a, const PT* __restrict src, int n) {
 // SYM_P: the updates write only the upper triangle; this restores the lower one (once per frame, before anything
 // that reads whole rows)
 inline void mirror_P() {
+#if MIRROR_SIMD && P_FLOAT && defined(__wasm_simd128__)
+    // the same copies: 4x4 blocks above the diagonal blocks transposed with shuffles; diagonal blocks and the last
+    // columns (NS not a multiple of 4) element by element
+    constexpr int NB4 = NS / 4;
+#pragma clang loop unroll(full)
+    for (int bi = 0; bi < NB4; bi++)
+#pragma clang loop unroll(full)
+        for (int bj = bi + 1; bj < NB4; bj++) {
+            const int i = 4 * bi, j = 4 * bj;
+            const v128_t r0 = wasm_v128_load(P + i * NS + j), r1 = wasm_v128_load(P + (i + 1) * NS + j);
+            const v128_t r2 = wasm_v128_load(P + (i + 2) * NS + j), r3 = wasm_v128_load(P + (i + 3) * NS + j);
+            const v128_t t0 = wasm_i32x4_shuffle(r0, r1, 0, 4, 1, 5), t1 = wasm_i32x4_shuffle(r0, r1, 2, 6, 3, 7);
+            const v128_t t2 = wasm_i32x4_shuffle(r2, r3, 0, 4, 1, 5), t3 = wasm_i32x4_shuffle(r2, r3, 2, 6, 3, 7);
+            wasm_v128_store(P + j * NS + i, wasm_i32x4_shuffle(t0, t2, 0, 1, 4, 5));
+            wasm_v128_store(P + (j + 1) * NS + i, wasm_i32x4_shuffle(t0, t2, 2, 3, 6, 7));
+            wasm_v128_store(P + (j + 2) * NS + i, wasm_i32x4_shuffle(t1, t3, 0, 1, 4, 5));
+            wasm_v128_store(P + (j + 3) * NS + i, wasm_i32x4_shuffle(t1, t3, 2, 3, 6, 7));
+        }
+#pragma clang loop unroll(full)
+    for (int b = 0; b < NB4; b++)
+#pragma clang loop unroll(full)
+        for (int i = 4 * b; i < 4 * b + 4; i++)
+#pragma clang loop unroll(full)
+            for (int j = i + 1; j < 4 * b + 4; j++) P[j * NS + i] = P[i * NS + j];
+#pragma clang loop unroll(full)
+    for (int i = 0; i < NS; i++)
+#pragma clang loop unroll(full)
+        for (int j = (4 * NB4 > i + 1 ? 4 * NB4 : i + 1); j < NS; j++) P[j * NS + i] = P[i * NS + j];
+#else
     for (int i = 0; i < NS; i++)
         for (int j = i + 1; j < NS; j++) P[j * NS + i] = P[i * NS + j];
+#endif
 }
 bool p_lower_stale = false;
 
@@ -365,6 +590,9 @@ void learn_update() {
     x[1] = (double)last_tracks / N_TRACK;
     x[2] = std::sqrt(last_quality > 0 ? last_quality : 0.0) * 3.0;
     x[3] = norm(v_w) / 2.0;
+#if SCALE_IMU
+    if (SI_LNORM > 0 && si_depth > SI_LNORM) x[3] *= SI_LNORM / si_depth;
+#endif
     x[4] = norm(omega_b);
     { const double p = (double)P[(IBG + 2) * NS + IBG + 2]; x[5] = std::sqrt(p > 0 ? p : 0.0) / 0.02; }
     { const double p = ((double)P[IV * NS + IV] + (double)P[(IV + 1) * NS + IV + 1] + (double)P[(IV + 2) * NS + IV + 2]) / 3.0;
@@ -383,6 +611,9 @@ void learn_update() {
     }
 #if LEARN && LEARN_LIN
     for (int k = 0; k < LO; k++) {   // x[3] = speed / 2 m/s, x[0] = parallax / 5 px
+#ifdef LM_FIX_CLS
+        if (k == LM_FIX_CLS) { learn_mult[k] = LM_FIX_VAL; continue; }
+#endif
         double a = LW[3 * k] + LW[3 * k + 1] * x[3] + LW[3 * k + 2] * x[0];
         if (!std::isfinite(a)) a = 0;
         if (a > LEARN_CLAMP) a = LEARN_CLAMP;
@@ -470,8 +701,32 @@ void kf_propagate() {
     prop_finish_(f, T, Q, Qt);
 }
 void prop_finish_(const FBlocks& f, double T, PT* Q, PT* Qt) {
+#if MIRROR_SIMD && P_FLOAT && defined(__wasm_simd128__)
+    {   // Qt = Q^T: 4x4 blocks transposed with shuffles, the last row / column (NS not a multiple of 4) one by one
+        constexpr int NB4 = NS / 4;
+#pragma clang loop unroll(full)
+        for (int bi = 0; bi < NB4; bi++)
+#pragma clang loop unroll(full)
+            for (int bj = 0; bj < NB4; bj++) {
+                const int i = 4 * bi, j = 4 * bj;
+                const v128_t r0 = wasm_v128_load(Q + i * NS + j), r1 = wasm_v128_load(Q + (i + 1) * NS + j);
+                const v128_t r2 = wasm_v128_load(Q + (i + 2) * NS + j), r3 = wasm_v128_load(Q + (i + 3) * NS + j);
+                const v128_t t0 = wasm_i32x4_shuffle(r0, r1, 0, 4, 1, 5), t1 = wasm_i32x4_shuffle(r0, r1, 2, 6, 3, 7);
+                const v128_t t2 = wasm_i32x4_shuffle(r2, r3, 0, 4, 1, 5), t3 = wasm_i32x4_shuffle(r2, r3, 2, 6, 3, 7);
+                wasm_v128_store(Qt + j * NS + i, wasm_i32x4_shuffle(t0, t2, 0, 1, 4, 5));
+                wasm_v128_store(Qt + (j + 1) * NS + i, wasm_i32x4_shuffle(t0, t2, 2, 3, 6, 7));
+                wasm_v128_store(Qt + (j + 2) * NS + i, wasm_i32x4_shuffle(t1, t3, 0, 1, 4, 5));
+                wasm_v128_store(Qt + (j + 3) * NS + i, wasm_i32x4_shuffle(t1, t3, 2, 3, 6, 7));
+            }
+#pragma clang loop unroll(full)
+        for (int i = 0; i < NS; i++)
+#pragma clang loop unroll(full)
+            for (int j = 4 * NB4; j < NS; j++) { Qt[j * NS + i] = Q[i * NS + j]; Qt[i * NS + j] = Q[j * NS + i]; }
+    }
+#else
     for (int i = 0; i < NS; i++)                       // Qt = Q^T = P F^T
         for (int j = 0; j < NS; j++) Qt[j * NS + i] = Q[i * NS + j];
+#endif
     apply_F(f, Qt, P);                                 // P = F P F^T
     double qa = SIG_ACC * SIG_ACC, qg = SIG_GYR * SIG_GYR, qba = SIG_BA * SIG_BA, qbg = SIG_BG * SIG_BG;
 #if ADAPT_IMU == 2
@@ -524,6 +779,24 @@ void prop_finish_(const FBlocks& f, double T, PT* Q, PT* Qt) {
     }
 }
 
+#if ROW_FAST && P_FLOAT && defined(__wasm_simd128__)
+// ROW_FAST: row I of the upper-triangle update, fully unrolled (constant addresses): 4-float chunks from the multiple
+// of 4 at or below the diagonal, scalar tail
+template <int I> inline void p_rows_fast(const double* PH, double is, const PT* pht) {
+    if constexpr (I < NS) {
+        const float a = (float)(-PH[I] * is);
+        const v128_t av = wasm_f32x4_splat(a);
+        PT* row = P + I * NS;
+        constexpr int J0 = I & ~3, JE = J0 + ((NS - J0) / 4) * 4;
+#pragma clang loop unroll(full)
+        for (int j = J0; j < JE; j += 4)
+            wasm_v128_store(row + j, wasm_f32x4_add(wasm_v128_load(row + j), wasm_f32x4_mul(av, wasm_v128_load(pht + j))));
+#pragma clang loop unroll(full)
+        for (int j = (JE > I ? JE : I); j < NS; j++) row[j] += a * pht[j];
+        p_rows_fast<I + 1>(PH, is, pht);
+    }
+}
+#endif
 // sequential scalar update: innovation y (measured - predicted), measurement row H, noise Rn
 struct QRow { double H[NS]; double y, R; bool hub; };
 QRow qrows[8]; int nq = 0; bool defer_rows = false;   // ULTRA: rows computed on one frame, applied on the next
@@ -548,9 +821,44 @@ bool kf_update_row(const double Hrow[NS], double y, double Rn) {
         qrows[nq].y = y; qrows[nq].R = Rn; qrows[nq].hub = huber_on_fwd(); nq++;
         return true;
     }
+    PMARK(50);
     double PH[NS];
     int nz[NS], nnz = 0;
     for (int j = 0; j < NS; j++) if (Hrow[j] != 0.0) nz[nnz++] = j;
+#if ROW_FAST
+    if (SYM_P) {   // as below, with runs of 3 adjacent columns fused (each PH[i] still sums its terms in column order)
+        for (int i = 0; i < NS; i++) PH[i] = 0;
+        for (int k = 0; k < nnz; k++) {
+            const int c = nz[k];
+            if (k + 2 < nnz && nz[k + 1] == c + 1 && nz[k + 2] == c + 2) {
+                const double h0 = Hrow[c], h1 = Hrow[c + 1], h2 = Hrow[c + 2];
+                for (int i = 0; i < c; i++) {
+                    const PT* r = P + i * NS + c;
+                    double v = PH[i];
+                    v += r[0] * h0; v += r[1] * h1; v += r[2] * h2;
+                    PH[i] = v;
+                }
+                {   // the 3x3 diagonal block (upper elements only)
+                    const PT* d = P + c * NS + c;
+                    PH[c] += d[0] * h0; PH[c] += d[1] * h1; PH[c] += d[2] * h2;
+                    PH[c + 1] += d[1] * h0; PH[c + 1] += d[NS + 1] * h1; PH[c + 1] += d[NS + 2] * h2;
+                    PH[c + 2] += d[2] * h0; PH[c + 2] += d[NS + 2] * h1; PH[c + 2] += d[2 * NS + 2] * h2;
+                }
+                const PT* r0 = P + c * NS; const PT* r1 = r0 + NS; const PT* r2 = r1 + NS;
+                for (int i = c + 3; i < NS; i++) {
+                    double v = PH[i];
+                    v += r0[i] * h0; v += r1[i] * h1; v += r2[i] * h2;
+                    PH[i] = v;
+                }
+                k += 2;
+                continue;
+            }
+            const double h = Hrow[c];
+            for (int i = 0; i < c; i++) PH[i] += P[i * NS + c] * h;
+            for (int i = c; i < NS; i++) PH[i] += P[c * NS + i] * h;
+        }
+    } else
+#endif
     if (SYM_P) {   // only the upper triangle is current: P(i, c) = P[min * NS + max]
         for (int i = 0; i < NS; i++) PH[i] = 0;
         for (int k = 0; k < nnz; k++) {
@@ -565,26 +873,36 @@ bool kf_update_row(const double Hrow[NS], double y, double Rn) {
         for (int k = 0; k < nnz; k++) s += P[i * NS + nz[k]] * Hrow[nz[k]];
         PH[i] = s;
     }
+    PMARK(51);
     double S = Rn;
     for (int k = 0; k < nnz; k++) S += Hrow[nz[k]] * PH[nz[k]];
     if (!(S > 0)) return false;
     double yc = y;
     for (int k = 0; k < nnz; k++) yc -= Hrow[nz[k]] * dx[nz[k]];
     last_nis = yc * yc / S;
-    if (!(last_nis <= CHI2_GATE)) return false;   // also rejects NaN
+    if (!(last_nis <= CHI2_GATE) && !(row_nogate && std::isfinite(last_nis))) return false;   // also rejects NaN
     if (HUBER_C > 0 && huber_on && last_nis > HUBER_C * HUBER_C) {   // Huber: weight c/|z| == noise inflated by |z|/c
         double infl = std::sqrt(last_nis) / HUBER_C;
         S += (infl - 1.0) * Rn;
     }
     double g = yc / S, is = 1.0 / S;
     for (int i = 0; i < NS; i++) dx[i] += PH[i] * g;
+    PMARK(52);
     PT pht[NS];
     for (int i = 0; i < NS; i++) pht[i] = (PT)PH[i];
+#if ROW_FAST && P_FLOAT && defined(__wasm_simd128__)
+    if (SYM_P) {   // rows in 4-float chunks from the multiple of 4 at or below the diagonal: the upper triangle gets exactly
+                   // the same float operations; the few lower elements touched are stale anyway (mirror_P overwrites them)
+        p_rows_fast<0>(PH, is, pht);
+        p_lower_stale = true;
+    } else
+#endif
     if (SYM_P) {
         for (int i = 0; i < NS; i++) axpy_n(P + i * NS + i, (PT)(-PH[i] * is), pht + i, NS - i);
         p_lower_stale = true;
     } else
         for (int i = 0; i < NS; i++) axpy(P + i * NS, (PT)(-PH[i] * is), pht);
+    PMARK(53);
     return true;
 }
 
@@ -607,6 +925,7 @@ void kf_inject() {
     kf_inject_now();
 }
 void kf_inject_now() {
+    PMARK(70);
     inject_pending = false;
     p_w = add(p_w, Vec3{dx[0], dx[1], dx[2]});
     v_w = add(v_w, Vec3{dx[3], dx[4], dx[5]});
@@ -618,13 +937,16 @@ void kf_inject_now() {
         for (int g = 0; g < TG; g++) { R_hopg[g] = mul(Eth, R_hopg[g]); p_keyg[g] = add(p_keyg[g], Vec3{dx[0], dx[1], dx[2]}); }   // recent keyframe positions share the position correction
 #endif
     }
+    PMARK(71);
     orthonormalize(R_wb);
     ba = add(ba, Vec3{dx[9], dx[10], dx[11]});
     bg = add(bg, Vec3{dx[12], dx[13], dx[14]});
     p_kf = add(p_kf, Vec3{dx[15], dx[16], dx[17]});
 #if ROT_CLONE
     {   // the attitude clone (and the subset keyframe attitudes cut right after it) take the clone's correction
+        PMARK(72);
         Mat3 E = exp_so3(Vec3{dx[ITC], dx[ITC + 1], dx[ITC + 2]});
+        PMARK(73);
 #if TRK
         R_wb_key = mul(E, R_wb_key);
         for (int g = 0; g < TG; g++) R_keyg[g] = mul(E, R_keyg[g]);
@@ -650,7 +972,8 @@ void kf_inject_now() {
     if (s_log < -SCALE_MAX) s_log = -SCALE_MAX;
 #endif
     for (int i = 0; i < NS; i++) dx[i] = 0;
-    if (SYM_P) { if (p_lower_stale) { mirror_P(); p_lower_stale = false; } return; }
+    PMARK(74);
+    if (SYM_P) { if (p_lower_stale) { mirror_P(); p_lower_stale = false; } PMARK(75); return; }
     for (int i = 0; i < NS; i++)
         for (int j = i + 1; j < NS; j++) {
             PT s = (PT)0.5 * (P[i * NS + j] + P[j * NS + i]);
@@ -782,7 +1105,12 @@ inline void score_cells4(const int* xs, int y, float* out) {
     const uint8_t* p0 = frame_px + (((y + stepc / 2) * DS + off) * W + (xs[0] + stepc / 2) * DS + off) * 3 + 1;
     const int d1 = (xs[1] - xs[0]) * DS * 3, d2 = (xs[2] - xs[0]) * DS * 3, d3 = (xs[3] - xs[0]) * DS * 3;
     const int rowb = stepc * DS * W * 3;
+#if SCORE_LANES   // the same bytes, loaded straight into the low byte of each 32-bit lane
+#define LD(r, j) wasm_f32x4_convert_i32x4(wasm_v128_load8_lane((r) + d3 + (j) * ss, wasm_v128_load8_lane((r) + d2 + (j) * ss, \
+        wasm_v128_load8_lane((r) + d1 + (j) * ss, wasm_v128_load8_lane((r) + (j) * ss, wasm_i32x4_splat(0), 0), 4), 8), 12))
+#else
 #define LD(r, j) wasm_f32x4_convert_i32x4(wasm_i32x4_make((r)[(j) * ss], (r)[d1 + (j) * ss], (r)[d2 + (j) * ss], (r)[d3 + (j) * ss]))
+#endif
     v128_t a = wasm_f32x4_splat(0), b = a, d = a;
     const uint8_t* r = p0;
     v128_t q0 = LD(r, 0), q1 = LD(r, 1), q2 = LD(r, 2), q3 = LD(r, 3);
@@ -837,6 +1165,65 @@ void rank_slice(int c0, int c1) {
 // top-K cells by (score desc, index asc) -- the same order the running insertion gives -- via quickselect + sort
 void select_top() {
     if (!RANK_SIMD) return;
+#if SELECT_SIMD && defined(__wasm_simd128__)
+    if (RANK_FAST && NCAND % 4 == 0) {   // the same selection as below (RANK_FAST): bins, threshold bin, survivors, fill
+        constexpr int NB = 128, K = KTOP;
+        alignas(16) int32_t binv[NCAND];
+        int hist[NB];
+        for (int b = 0; b < NB; b++) hist[b] = 0;
+        const v128_t zero = wasm_f32x4_splat(0.0f), off = wasm_i32x4_splat(127 << 2), hi = wasm_i32x4_splat(NB - 1), lo = wasm_i32x4_splat(0);
+        v128_t bmax = lo;   // highest bin in use: the threshold scan starts there (the bins above are empty)
+        for (int k = 0; k < NCAND; k += 4) {
+            // v = score > 0 ? score : 0 (NaN -> 0); bin = clamp((bits >> 21) - 508, 0, NB - 1)
+            v128_t v = wasm_f32x4_pmax(zero, wasm_v128_load(cscore + k));
+            v128_t b = wasm_i32x4_sub(wasm_u32x4_shr(v, 21), off);
+            b = wasm_i32x4_min(wasm_i32x4_max(b, lo), hi);
+            wasm_v128_store(binv + k, b);
+            bmax = wasm_i32x4_max(bmax, b);
+            hist[binv[k]]++; hist[binv[k + 1]]++; hist[binv[k + 2]]++; hist[binv[k + 3]]++;
+        }
+        PMARK(60);
+        int start[NB];   // survivors (bin > tb) are placed by bin, highest first (counting sort, grid order inside a bin)
+        int tb = NB - 1, cum = 0;
+        {   // bins above the highest one in use add nothing to cum: start there (tb ends where the full scan ends)
+            int m0 = wasm_i32x4_extract_lane(bmax, 0), m1 = wasm_i32x4_extract_lane(bmax, 1);
+            int m2 = wasm_i32x4_extract_lane(bmax, 2), m3 = wasm_i32x4_extract_lane(bmax, 3);
+            m0 = m0 > m1 ? m0 : m1; m2 = m2 > m3 ? m2 : m3; m0 = m0 > m2 ? m0 : m2;
+            tb = m0;
+        }
+        for (; tb > 0; tb--) { start[tb] = cum; cum += hist[tb]; if (cum >= K) break; }
+        nk = 0;
+        PMARK(61);
+        const v128_t tbv = wasm_i32x4_splat(tb);
+        for (int k = 0; k < NCAND; k += 4) {
+            int m = wasm_i32x4_bitmask(wasm_i32x4_gt(wasm_v128_load(binv + k), tbv));
+            while (m) {
+                const int kk = k + __builtin_ctz(m);
+                m &= m - 1;
+                const int pos = start[binv[kk]]++;
+                topv[pos] = cscore[kk]; top[pos] = kk;
+                nk++;
+            }
+        }
+        // bins are ordered by value: a stable insertion sort only reorders inside a bin (value desc, grid order on ties)
+        for (int i = 1; i < nk; i++) {
+            const float v = topv[i]; const int c = top[i];
+            int pos = i;
+            while (pos > 0 && topv[pos - 1] < v) { topv[pos] = topv[pos - 1]; top[pos] = top[pos - 1]; pos--; }
+            topv[pos] = v; top[pos] = c;
+        }
+        PMARK(62);
+        for (int k = 0; k < NCAND && nk < K; k += 4) {
+            int m = wasm_i32x4_bitmask(wasm_i32x4_eq(wasm_v128_load(binv + k), tbv));
+            while (m && nk < K) {
+                const int kk = k + __builtin_ctz(m);
+                m &= m - 1;
+                topv[nk] = cscore[kk]; top[nk++] = kk;
+            }
+        }
+        return;
+    }
+#endif
     // 1) histogram on the float bit pattern (monotonic for scores >= 0): 4 bins per octave
     constexpr int NB = 128;
     int hist[NB];
@@ -882,10 +1269,47 @@ void select_top() {
 }
 
 // cut the template of patch p at (p.ox, p.oy) from the current frame; false if the texture test fails
-bool cut_at(Patch& p) {
+// LK crop rows [lo, hi) of a crop at (ox, oy): extend to cover [a, b) (fetch_row writes one float into the next row's
+// first column, so a downward extension keeps that value)
+inline void crop_rows(float* crop, int ox, int oy, int& lo, int& hi, int a, int b) {
+    if (lo == hi) { for (int v = a; v < b; v++) fetch_row(ox, oy + v, CSZ, crop + v * CSZ); lo = a; hi = b; return; }
+    if (a < lo) {
+        const float keep = crop[lo * CSZ];
+        for (int v = a; v < lo; v++) fetch_row(ox, oy + v, CSZ, crop + v * CSZ);
+        crop[lo * CSZ] = keep; lo = a;
+    }
+    if (b > hi) { for (int v = hi; v < b; v++) fetch_row(ox, oy + v, CSZ, crop + v * CSZ); hi = b; }
+}
+#if REKEY_CROP
+// REKEY_CROP: each feature's LK crop of this frame, reused to re-cut its template at the tracked position
+struct alignas(16) CropC { float c[CSZ * CSZ + 8]; int ox, oy, lo, hi, stamp; };
+CropC ccache[N_TRACK];
+int track_slot = -1, crop_stamp = 0;
+#endif
+bool cut_at(Patch& p, int slot = -1) {
     constexpr int BW = PS + 2;
     alignas(16) float buf[BW * BW + 4];
+    PMARK(40);
+#if REKEY_CROP && defined(__wasm_simd128__)
+    bool from_cache = false;
+    if (slot >= 0 && ccache[slot].stamp == crop_stamp) {   // the same pixels, copied from the crop (rows fetched on demand)
+        CropC& cc = ccache[slot];
+        const int cx = p.ox - 1 - cc.ox, cy = p.oy - 1 - cc.oy;
+        if (cx >= 0 && cx + BW <= CSZ && cy >= 0 && cy + BW <= CSZ && cc.lo < cc.hi && cy + BW >= cc.lo && cy <= cc.hi) {
+            crop_rows(cc.c, cc.ox, cc.oy, cc.lo, cc.hi, cy, cy + BW);
+            for (int v = 0; v < BW; v++) {   // 12 floats per row (stride 10): the 2 extra land where the next row goes
+                const float* src = cc.c + (cy + v) * CSZ + cx;
+                float* dst = buf + v * BW;
+                wasm_v128_store(dst, wasm_v128_load(src)); wasm_v128_store(dst + 4, wasm_v128_load(src + 4));
+                wasm_v128_store(dst + 8, wasm_v128_load(src + 8));
+            }
+            from_cache = true;
+        }
+    }
+    if (!from_cache)
+#endif
     for (int v = 0; v < BW; v++) fetch_row(p.ox - 1, p.oy - 1 + v, BW, buf + v * BW);
+    PMARK(41);
     float fa = 0, fb = 0, fd = 0, fs = 0, fss = 0, sgx = 0, sgy = 0;
 #if defined(__wasm_simd128__)
     {
@@ -918,6 +1342,7 @@ bool cut_at(Patch& p) {
         }
     }
 #endif
+    PMARK(42);
     // structure tensor of the mean-removed problem (the brightness offset absorbs the gradient mean)
     double a = fa - (double)sgx * sgx / PN, b = fb - (double)sgx * sgy / PN, d = fd - (double)sgy * sgy / PN;
     double tr = 0.5 * (a + d), det = a * d - b * b;
@@ -955,14 +1380,28 @@ bool track(const Patch& p, double& px, double& py) {
 #endif
     int ox = (int)std::floor(px) - MARGIN, oy = (int)std::floor(py) - MARGIN;
     if (ox < 0 || oy < 0 || ox + CSZ + 1 > SW || oy + CSZ + 1 > SH) return false;
-    alignas(16) float crop[CSZ * CSZ + 8];
+    alignas(16) float crop_local[CSZ * CSZ + 8];
+    float* crop = crop_local;
+#if REKEY_CROP
+    if (track_slot >= 0) { crop = ccache[track_slot].c; ccache[track_slot].stamp = -1; }
+#endif
+    PMARK(30);
+#if LK_LAZY
+    int r_lo = 0, r_hi = 0;   // crop rows fetched so far: [r_lo, r_hi) (only the rows the iterations touch)
+#else
     for (int v = 0; v < CSZ; v++) fetch_row(ox, oy + v, CSZ, crop + v * CSZ);
+#endif
+    PMARK(31);
     double x = px - ox, y = py - oy;  // position in the crop
     const double x0 = x, y0 = y;
     float see = 0, se = 0;
     for (int it = 0; it < LK_ITERS; it++) {
         int ix = (int)std::floor(x), iy = (int)std::floor(y);
         if (ix < 0 || iy < 0 || ix + PS + 1 > CSZ || iy + PS + 1 > CSZ) return false;
+#if LK_LAZY
+        // rows [iy, iy + PS + 1): any two such windows overlap (2 (PS + 1) > CSZ), so the fetched set stays one range
+        crop_rows(crop, ox, oy, r_lo, r_hi, iy, iy + PS + 1);
+#endif
         float ax = (float)(x - ix), ay = (float)(y - iy);
         float w00 = (1 - ax) * (1 - ay), w01 = ax * (1 - ay), w10 = (1 - ax) * ay, w11 = ax * ay;
         float sx, sy;
@@ -1002,11 +1441,15 @@ bool track(const Patch& p, double& px, double& py) {
         x -= ddx; y -= ddy;
         if (ddx * ddx + ddy * ddy < 1e-4) break;
     }
+    PMARK(32);
     float resid = std::sqrt(std::fmax(0.0f, see / PN - (se / PN) * (se / PN)));  // of the last evaluated position
     if (resid > MAX_RESID * p.tstd) return false;
     if ((x - x0) * (x - x0) + (y - y0) * (y - y0) > MAX_CORR_PX * MAX_CORR_PX) return false;
     if (x < 0 || y < 0 || x + PS + 1 > CSZ || y + PS + 1 > CSZ) return false;
     px = x + ox; py = y + oy;
+#if REKEY_CROP && LK_LAZY
+    if (track_slot >= 0) { CropC& cc = ccache[track_slot]; cc.ox = ox; cc.oy = oy; cc.lo = r_lo; cc.hi = r_hi; cc.stamp = crop_stamp; }
+#endif
     return true;
 }
 
@@ -1344,6 +1787,9 @@ void direction_update_short() {
 #endif
         if (SMALL_FLOW_UPDATE) {
             double sd = (last_parallax + SMALL_FLOW_PX) / fx_s * DEPTH_PRIOR;
+#if SCALE_IMU
+            if (SI_SMALL) sd *= si_depth / SPEED_DEPTH;
+#endif
 #if SCALE_STATE && !STRUCT
             sd *= std::exp(s_log);
 #endif
@@ -1382,6 +1828,7 @@ void direction_update_short() {
         return;
     }
     // the direction most orthogonal to all n = R_wc (fr x f1) (world frame)
+    PMARK(20);
     Vec3 ns[N_TRACK];
     for (int i = 0; i < nt; i++) ns[i] = mul(tracks[i].R_wc, cross(tracks[i].fr, tracks[i].f1));
 #if ROT_CLONE && !LROT
@@ -1403,6 +1850,7 @@ void direction_update_short() {
     diag_reason = 3;
     if (kept < MIN_TRACKS) { kf_inject(); return; }
     double l1 = smallest_eig(M2, u);
+    PMARK(21);
 #if ROT_CLONE && !LROT
     // joint rotation + direction: alternate  eps <- least squares of the epipolar residuals u.(wr x w1) for w1 -> w1 + eps x w1,
     // then re-fit u on the corrected bearings. eps = attitude error now minus at the clone (world frame).
@@ -1536,6 +1984,7 @@ void direction_update_short() {
     }
 #endif
     if (PROF_DIR_STOP) { kf_inject(); return; }
+    PMARK(22);
     Vec3 a = std::fabs(u.x) < 0.9 ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
     Vec3 e1 = cross(u, a); e1 = scale(e1, 1.0 / norm(e1));
     Vec3 e2 = cross(u, e1);
@@ -1557,10 +2006,12 @@ void direction_update_short() {
         d10_win++; d10_kept = kept;
         if (kept >= ROTC_MIN_KEPT) {
         double sb = std::sqrt(ss / (kept > 6 ? kept - 5 : 1)) + SIG_ROTC_FLOOR;
+        PMARK(23);
         rot_rows(Arot, eps_tot, sb);
         }
     }
 #endif
+    PMARK(24);
     double nis_sum = 0;
     int nis_n = 0;
     for (int k = 0; k < 2; k++) {  // e . d = 0; the world e is exp(dtheta) e_est, so dh/dtheta = e x d
@@ -1571,6 +2022,7 @@ void direction_update_short() {
         nis_sum += last_nis; nis_n++;
     }
     if (ADAPT_R) lam_dir = adapt(lam_dir, nis_sum / nis_n);
+    PMARK(25);
     // speed proxy along u (Sim(3) only needs a consistent scale):
     //   SPEED_MODE 0: |d| ~ mean parallax * PAR_SPEED / f
     //   SPEED_MODE 1: per track, flow / (flow that a unit displacement along u gives at unit depth) = |d| / Z;
@@ -1599,7 +2051,19 @@ void direction_update_short() {
         sp_nr = nr;
         if (nr >= 3) {
             for (int i = 1; i < nr; i++) { double v = rr[i]; int j = i - 1; while (j >= 0 && rr[j] > v) { rr[j + 1] = rr[j]; j--; } rr[j + 1] = v; }
-            dmeas = rr[nr / 2] * SPEED_DEPTH;
+#if SCALE_IMU
+            dmeas = rr[nr / 2] * si_depth;
+#else
+            dmeas = rr[nr / 2] * (SD_ADAPT > 0 ? std::exp(sd_lz) : SPEED_DEPTH);
+#endif
+            if (SD_ADAPT > 0 && !SCALE_IMU) {   // scene depth implied by the filter's own displacement along u (IMU-driven) and the flow ratio
+                const double dd = std::fabs(dot(u, d_est));
+                if (dd > SD_DMIN && rr[nr / 2] > 1e-6) {
+                    sd_lz += (std::log(dd / rr[nr / 2]) - sd_lz) / (double)SD_ADAPT;
+                    const double lo = std::log((double)SD_LO), hi = std::log((double)SD_MAX);
+                    if (sd_lz < lo) sd_lz = lo; if (sd_lz > hi) sd_lz = hi;
+                }
+            }
             diag_sp[1] = rr[nr / 2]; diag_sp[3] = rr[(3 * nr) / 4];
             sp_med = rr[nr / 2]; sp_q3 = rr[(3 * nr) / 4];
         }
@@ -1627,6 +2091,7 @@ void direction_update_short() {
 #else
     const bool floor_conv = false;
 #endif
+    PMARK(26);
 #if SPEED_NN || defined(DIAG9)
     double feat[NFEAT];
     {   // speed-model features (dimensionless): flow/depth ratio, its spread, support, direction quality,
@@ -1660,11 +2125,49 @@ void direction_update_short() {
     diag9[10] = w1g; diag9[11] = ++diag9_n; diag9[12] = 0;
 #endif
 #endif
+    PMARK(27);
+#if SCALE_IMU
+    {
+        const double w1 = w1g;
+        if (sp_nr >= 3) {
+            const double dprev = si_depth;
+            const Vec3 Di = add(scale(dr_dispg[0], 1.0 - w1), scale(dr_dispg[1], w1));
+            const double Tw = (1.0 - w1) * (t_dispg[0] - t_dk[0]) + w1 * (t_dispg[1] - t_dk[1]);
+            si_update(scale(u, dmeas / dprev), Di, Tw, last_t);
+            dmeas *= si_depth / dprev;
+            if (OUT_SCALE && Tw > 0.1) {
+                const double dec = std::exp(-Tw / OUT_TAU);
+                ko_num = ko_num * dec + dmeas; ko_den = ko_den * dec + std::fabs(dot(u, d_est));
+            }
+        } else dmeas *= si_depth / SPEED_DEPTH;
+    }
+#endif
+#if ACC_LOG
+    std::fprintf(stderr, "B %.3f %.5f %.5f %.5f %d %d %.5f %d %d %.4f %.4f %.4f\n", last_t, bg.x, bg.y, bg.z, d10_rows, d10_acc, std::sqrt((double)P[(IBG + 2) * NS + IBG + 2]), kept, nt, t_clone, t_dk[0], t_dk[1]);
+    {
+        const double w1 = w1g;
+        Vec3 Di = add(scale(dr_dispg[0], 1.0 - w1), scale(dr_dispg[1], w1));
+        double Tw = (1.0 - w1) * (t_dispg[0] - t_dk[0]) + w1 * (t_dispg[1] - t_dk[1]);
+        double t0 = (1.0 - w1) * t_dk[0] + w1 * t_dk[1];
+        std::fprintf(stderr, "W %.4f %.4f %.4f %.6f %.6f %.6f %.6f %.6f %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n", last_t, t0, Tw,
+                     u.x, u.y, u.z, dmeas, sp_med, sp_nr, Di.x, Di.y, Di.z, d_est.x, d_est.y, d_est.z,
+#if SCALE_IMU
+                     si_depth,
+#else
+                     std::exp(sd_lz),
+#endif
+                     last_parallax / fx_s);
+    }
+#endif
     if (SPEED_ROW && (!struct_skip || STRUCT_KEEP_SPEED) && !(floor_conv && floor_used)) {
 #ifdef DIAG9
     diag9[12] = 1;
 #endif
+#if SCALE_IMU
+    double sd = (PAR_SPEED_REL + si_big() * (SI_SPD_BIG - PAR_SPEED_REL)) * dmeas + 0.01;
+#else
     double sd = PAR_SPEED_REL * dmeas + 0.01;
+#endif
     if (struct_skip) sd *= STRUCT_SPEED_K;   // with a map the assumed-depth speed is only a weak scale anchor
     if (ADAPT_R) sd *= std::sqrt(lam_spd);
     row_d(Hrow, u);
@@ -1679,6 +2182,7 @@ void direction_update_short() {
     if (ADAPT_R) lam_spd = adapt(lam_spd, last_nis);
     }
     huber_on = false;
+    PMARK(28);
 #if SCALE_STATE && !STRUCT
     if (SIG_S_PRIOR > 0) {   // weak pull of the log scale toward 0 (keeps it from collapsing)
         double H2[NS] = {0};
@@ -1692,6 +2196,38 @@ void direction_update_short() {
 // ================= IMU =================
 void finish_calibration(double t) {
     double n = calib_n > 0 ? calib_n : 1;
+#if IMU_ALIGN > 0
+    al_on = false;
+    {
+        Vec3 m{sum_a[0] / n, sum_a[1] / n, sum_a[2] / n};
+        const double nm = norm(m);
+        const double ca = std::cos(IMU_ALIGN * 0.017453292519943295);
+        if (nm > 3.0 && m.z < nm * ca) {
+            const Vec3 zz = scale(m, 1.0 / nm);
+            // an IMU mounted along other axes (z down, x up, ...): the exact signed-axis rotation; otherwise the shortest one
+            const double c[5] = {-zz.z, zz.x, -zz.x, zz.y, -zz.y};
+            int best = 0;
+            for (int k = 1; k < 5; k++) if (c[k] > c[best]) best = k;
+            if (c[best] >= std::cos(IMU_SNAP * 0.017453292519943295)) {
+                static const Mat3 RS[5] = {{{1, 0, 0, 0, -1, 0, 0, 0, -1}}, {{0, 0, -1, 0, 1, 0, 1, 0, 0}}, {{0, 0, 1, 0, 1, 0, -1, 0, 0}},
+                                           {{1, 0, 0, 0, 0, -1, 0, 1, 0}}, {{1, 0, 0, 0, 0, 1, 0, -1, 0}}};
+                R_al = RS[best];
+            } else {
+                Vec3 ax = cross(zz, Vec3{0, 0, 1});
+                const double s = norm(ax);
+                R_al = exp_so3(scale(ax, std::atan2(s, zz.z) / s));
+            }
+            al_on = true;
+            Vec3 sa = mul(R_al, Vec3{sum_a[0], sum_a[1], sum_a[2]}), sg = mul(R_al, Vec3{sum_g[0], sum_g[1], sum_g[2]});
+            sum_a[0] = sa.x; sum_a[1] = sa.y; sum_a[2] = sa.z; sum_g[0] = sg.x; sum_g[1] = sg.y; sum_g[2] = sg.z;
+#if MOVE_START
+            R_cal = mul(R_al, mul(R_cal, transpose(R_al)));
+#endif
+            R_ci = mul(R_ci, transpose(R_al)); R_ic = transpose(R_ci);
+            r_cam_in_imu = mul(R_al, r_cam_in_imu);
+        }
+    }
+#endif
     Vec3 mean_a{sum_a[0] / n, sum_a[1] / n, sum_a[2] / n};
     Vec3 mean_g{sum_g[0] / n, sum_g[1] / n, sum_g[2] / n};
     double var_a = 0, var_g = 0;
@@ -1734,6 +2270,10 @@ void finish_calibration(double t) {
         if (i < 2) P[(IBA + i) * NS + IBA + i] = SIG_WIND0 * SIG_WIND0;
 #endif
         P[(IBG + i) * NS + IBG + i] = sbg * sbg;
+#ifdef ORACLE_BG
+    if (std::getenv("ORACLE_BG")) { double o[3]; std::sscanf(std::getenv("ORACLE_BG"), "%lf %lf %lf", &o[0], &o[1], &o[2]); bg = Vec3{o[0], o[1], o[2]};
+        for (int i = 0; i < 3; i++) P[(IBG + i) * NS + IBG + i] = 1e-8; }
+#endif
 #if SCALE_STATE
     P[IS * NS + IS] = SIG_S0 * SIG_S0;
 #endif
@@ -1795,6 +2335,10 @@ void integrate(const double* imu, int count) {
 #endif
         p_w = add(p_w, add(scale(v_w, dt), scale(acc, 0.5 * dt * dt)));
         v_w = add(v_w, scale(acc, dt));
+#if SI_DR
+        p_dr = add(p_dr, add(scale(v_dr, dt), scale(acc, 0.5 * dt * dt)));
+        v_dr = add(v_dr, scale(acc, dt));
+#endif
         rotate_small(R_wb, scale(w, dt));
         for (int i = 0; i < 9; i++) acc_R.m[i] += R_wb.m[i];
         acc_f = add(acc_f, f);
@@ -1833,7 +2377,22 @@ void write_identity(double* out) {
 
 void write_state(double* out) {
     Mat3 R_wc = mul(R_wb, R_ic);
+#if SCALE_IMU && OUT_SCALE
+    if (!po_init) { po_w = po_prev = p_w; po_init = true; }
+    {
+        double k = ko_den > 1e-6 ? ko_num / ko_den : 1.0;
+        if (!(k > 1.0)) k = 1.0;
+        if (k > OUT_KMAX) k = OUT_KMAX;
+        k = 1.0 + OUT_GAIN * (k - 1.0);
+        if (OUT_SCALE == 1) k = 1.0 + si_big() * (k - 1.0);
+        const Vec3 dp = sub(p_w, po_prev);
+        if (std::isfinite(dp.x + dp.y + dp.z)) po_w = add(po_w, scale(dp, k)); else po_w = p_w;
+        po_prev = p_w;
+    }
+    Vec3 p_wc = add(po_w, mul(R_wb, r_cam_in_imu));
+#else
     Vec3 p_wc = add(p_w, mul(R_wb, r_cam_in_imu));
+#endif
     Mat3 R = mul(transpose(R_wc0), R_wc);
     Vec3 t = mulT(R_wc0, sub(p_wc, p_wc0));
     double q[4];
@@ -1959,13 +2518,22 @@ void apply_velocity_prior() {
 #endif
     if (!(VPRIOR_SIG > 0)) return;
     double vv[3] = {v_w.x, v_w.y, v_w.z};
-    const double vsig = VPRIOR_SIG + VPRIOR_REL * norm(v_w);   // weaker pull toward zero the faster the estimate already is
+    const double vn = norm(v_w);
+    const double vsig0 = VPRIOR_SIG + VPRIOR_REL * (VP_CAP > 0 && vn > VP_CAP ? VP_CAP : vn);   // weaker pull toward zero the faster the estimate already is
+#if SCALE_IMU
+    double vsig = vsig0 * (1.0 + si_big() * (SI_VP_BIG - 1.0));
+    if (SI_VPEXP > 0 && si_depth > SI_VPREF) vsig *= std::pow(si_depth / SI_VPREF, SI_VPEXP);
+#else
+    const double vsig = vsig0;
+#endif
+    row_nogate = VP_CAP > 0 && vn > VP_CAP;
     for (int k = 0; k < 3; k++) {
         double Hrow[NS] = {0};
         Hrow[IV + k] = 1.0;
         lg_est = v_w;
         kf_row_c(LC_PRI, true, Hrow, -vv[k], vsig * vsig);
     }
+    row_nogate = false;
     apply_motion_prior();
     kf_inject();
 }
@@ -1979,6 +2547,7 @@ void apply_velocity_prior() {
 struct Feat { int alive, keyed; double px, py, lfx, lfy; double rho; int hasL; Vec3 bL; double rvar; int miss; };
 Feat feats[N_TRACK];
 int trk_frame = 0, trk_wins = 0;
+bool init_cut_pending = false;   // INIT_DEFER
 
 #if LROT
 // ---- long-baseline rotation: attitude clone held while enough features from its frame survive ----
@@ -2383,6 +2952,9 @@ void trk_rekey() {
 //   ph1: G1 measurement, vision update from both groups, clone, re-key G1
 //   ph2: rank + new features into free G0 slots      ph3: the same for G1 slots
 void trkg_hop(int g) {
+#if REKEY_CROP
+    crop_stamp++;   // crops of earlier hops are stale
+#endif
     const Mat3 Rh = mul(transpose(mul(R_wb, R_ic)), mul(R_hopg[g], R_ic));
     for (int i = g; i < N_TRACK; i += TG) {
         Feat& f = feats[i];
@@ -2392,13 +2964,23 @@ void trkg_hop(int g) {
         if (!(br.z >= 0.2)) { f.alive = 0; continue; }
         const double qx = cx_s + fx_s * br.x / br.z - PC, qy = cy_s + fy_s * br.y / br.z - PC;
         double sx = qx + TRK_FLOW * f.lfx, sy = qy + TRK_FLOW * f.lfy;
+#if REKEY_CROP
+        track_slot = i;
+        const bool tok = track(patches[i], sx, sy);
+        track_slot = -1;
+        if (!tok) { f.alive = 0; continue; }
+#else
         if (!track(patches[i], sx, sy)) { f.alive = 0; continue; }
+#endif
         f.lfx = sx - qx; f.lfy = sy - qy; f.px = sx; f.py = sy;
     }
     R_hopg[g] = R_wb;
 }
 void trkg_collect(int g) {
     dispg[g] = sub(p_w, p_keyg[g]);
+#if SI_DR
+    dr_dispg[g] = sub(p_dr, p_dr_keyg[g]);
+#endif
     t_dk[g] = t_keyg[g]; t_dispg[g] = last_t;
     const Mat3 Rc = mul(R_wb, R_ic);
     const Mat3 R10 = mul(transpose(Rc), mul(R_keyg[g], R_ic));
@@ -2423,6 +3005,9 @@ void trkg_collect(int g) {
 }
 void trkg_rekey(int g) {
     R_keyg[g] = R_wb; p_keyg[g] = p_w;
+#if SI_DR
+    p_dr_keyg[g] = p_dr;
+#endif
     t_keyg[g] = last_t;
     const int m = MARGIN + 2;
     for (int i = g; i < N_TRACK; i += TG) {
@@ -2433,22 +3018,30 @@ void trkg_rekey(int g) {
         bool ok = !(ox < m || oy < m || ox + PS + m > SW || oy + PS + m > SH);
         for (int j = 0; ok && j < N_TRACK; j++)
             if (j != i && feats[j].alive && (j % TG != g || j < i) && std::fabs(feats[j].px - ox) < TRK_MERGE && std::fabs(feats[j].py - oy) < TRK_MERGE) ok = false;
-        if (ok) { p.ox = ox; p.oy = oy; ok = cut_at(p); }
+        if (ok) { p.ox = ox; p.oy = oy; ok = cut_at(p, REKEY_CROP ? i : -1); }
         if (!ok) { f.alive = 0; continue; }
         f.px = ox; f.py = oy; f.keyed = 1;
     }
 }
 // rank the grid on this frame and start new features in the free slots of group g (g < 0: all groups)
-void trkg_topup(int g, int keyed) {
-    nk = 0; samp_s = samp_ss = 0; samp_n = 0;
-    if (g < 0 || !TRK_HALF_RANK) rank_slice(0, NCAND);
+// rk: 0 = rank the whole grid here; 1 = rank only (the selection and cuts follow later with rk 2); 2 = ranked earlier;
+//     3 = the first RANK_PRE cells were ranked on an earlier frame (rank_pre), the rest here
+void trkg_topup(int g, int keyed, int rk = 0) {
+    if (rk <= 1) { nk = 0; samp_s = samp_ss = 0; samp_n = 0; }
+    PMARK(11);
+    if (rk == 2) {}
+    else if (rk == 3) { nk = 0; rank_slice(RANK_PRE + RANK_PRE4, NCAND); }
+    else if (g < 0 || !TRK_HALF_RANK) rank_slice(0, NCAND);
     else {   // rank half of the grid per top-up frame (upper / lower half, swapped every window); the other half is not used
         constexpr int HC = (GRID_Y / 2) * GRID_X;
         const int h = (g + trk_frame / 6) & 1;
         if (h == 0) { rank_slice(0, HC); for (int k = HC; k < NCAND; k++) cscore[k] = 0; }
         else { rank_slice(HC, NCAND); for (int k = 0; k < HC; k++) cscore[k] = 0; }
     }
+    if (rk == 1) return;
+    PMARK(12);
     finish_rank();
+    PMARK(13);
     double mfx = 0, mfy = 0;
     int na = 0, free_g = 0;
     for (int i = 0; i < N_TRACK; i++) {
@@ -2489,7 +3082,7 @@ bool state_ok() {
     double s = p_w.x + p_w.y + p_w.z + v_w.x + v_w.y + v_w.z + ba.x + ba.y + ba.z + bg.x + bg.y + bg.z;
     for (int i = 0; i < NS; i++) s += P[i * NS + i];
     for (int i = 0; i < 9; i++) s += R_wb.m[i];
-    return std::isfinite(s) && norm(v_w) < 50.0;
+    return std::isfinite(s) && norm(v_w) < V_RESET;
 }
 
 }  // namespace
@@ -2499,6 +3092,7 @@ void* alloc(uint32_t size) { return std::malloc(size ? size : 1); }
 int32_t frame_width() { return 320; }
 
 int32_t init(const char* json, uint32_t size) {
+    sd_lz = std::log((double)SPEED_DEPTH);
 #if LEARN && LEARN_RUNTIME
     {   // host search: weights from env LEARN_WFILE (LW_N numbers); missing file -> all zero (multipliers 1)
         for (int i = 0; i < LW_N; i++) LW[i] = 0;
@@ -2562,6 +3156,9 @@ int32_t init(const char* json, uint32_t size) {
 #if ADAPT_IMU
     ad_sg = ad_sa = 0; ad_n = ad_cnt = 0; imu_rg = imu_ra = 1.0; ad_bg_done = false;
 #endif
+#if IMU_ALIGN > 0
+    al_on = false;
+#endif
     initialized = false; have_kf = false;
     return VIOBENCH_STATUS_OK;
 }
@@ -2601,7 +3198,9 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
             write_identity(out);
             return VIOBENCH_STATUS_OK;
         }
+        PMARK(15);
         finish_calibration(last);
+        PMARK(16);
         phase = 0;
 #if TRK
         for (int i = 0; i < N_TRACK; i++) feats[i].alive = 0;
@@ -2611,8 +3210,9 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
 #endif
         kf_clone(); R_wb_clone = R_wb; R_wb_hop = R_wb;
 #if TRK == 2
-        for (int g = 0; g < TG; g++) { R_hopg[g] = R_keyg[g] = R_wb; p_keyg[g] = p_w; dispg[g] = Vec3{0, 0, 0}; t_keyg[g] = t_dispg[g] = last_t; }
-        trkg_topup(-1, 1);
+        for (int g = 0; g < TG; g++) { R_hopg[g] = R_keyg[g] = R_wb; p_keyg[g] = p_w; dispg[g] = Vec3{0, 0, 0}; SI_KEY(g); t_keyg[g] = t_dispg[g] = last_t; }
+        if (INIT_DEFER) { trkg_topup(-1, 1, 1); init_cut_pending = true; }   // rank now, select and cut on the next frame
+        else trkg_topup(-1, 1);
         n_tracks = 0; par_sum = 0;
 #else
         trk_rekey();
@@ -2627,6 +3227,22 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
         return VIOBENCH_STATUS_OK;
     }
 
+    PMARK(1);
+#if IMU_ALIGN > 0
+    if (al_on) {   // IMU rows in the virtual body frame, 16 at a time
+        double imu_al[7 * 16];
+        for (int k0 = 0; k0 < imu_count; k0 += 16) {
+            const int m = imu_count - k0 < 16 ? imu_count - k0 : 16;
+            for (int k = 0; k < m; k++) {
+                const double* r = imu + 7 * (k0 + k);
+                double* o = imu_al + 7 * k;
+                const Vec3 a = mul(R_al, Vec3{r[1], r[2], r[3]}), w = mul(R_al, Vec3{r[4], r[5], r[6]});
+                o[0] = r[0]; o[1] = a.x; o[2] = a.y; o[3] = a.z; o[4] = w.x; o[5] = w.y; o[6] = w.z;
+            }
+            integrate(imu_al, m);
+        }
+    } else
+#endif
     integrate(imu, imu_count);
 
     // window cycle of KF_LEN + SPLIT frames:
@@ -2640,10 +3256,11 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
         phase = ph;
 #if TRK_SCHED == 3
         // flat schedule: hops every 3 frames, update / velocity prior / propagation / ranking each on their own frame
-        if (ph == 0) { trkg_hop(0); n_tracks = 0; par_sum = 0; trkg_collect(0); trkg_rekey(0); }
-        else if (ph == 1) { trkg_hop(1); trkg_collect(1); trkg_rekey(1); }
+        if (ph == 0) { PMARK(2); trkg_hop(0); n_tracks = 0; par_sum = 0; PMARK(3); trkg_collect(0); PMARK(4); trkg_rekey(0); }
+        else if (ph == 1) { PMARK(2); trkg_hop(1); PMARK(3); trkg_collect(1); PMARK(4); trkg_rekey(1); }
         else if (ph == 2) {
             diag_start = n_patches;
+            PMARK(5);
 #if LEARN || LEARN_LOG
             learn_update();
 #endif
@@ -2657,13 +3274,27 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
                 std::fprintf(learn_fp, " %.12g %.12g %.12g\n", r_cam_in_imu.x, r_cam_in_imu.y, r_cam_in_imu.z);
             }
 #endif
+            PMARK(6);
             direction_update();
+            PMARK(7);
             if (inject_pending) kf_inject_now();
+            PMARK(8);
             kf_clone(); R_wb_clone = R_wb;
         }
-        else if (ph == 3) { trkg_hop(0); apply_velocity_prior(); }
-        else if (ph == 4) { trkg_hop(1); if (inject_pending) kf_inject_now(); prop_ahead_next = true; kf_propagate(); }
-        else trkg_topup(-2, 0);
+        else if (ph == 3) { PMARK(2); trkg_hop(0); PMARK(9); apply_velocity_prior();
+                            if (RANK_PRE > 0) { PMARK(11); nk = 0; samp_s = samp_ss = 0; samp_n = 0; rank_slice(0, RANK_PRE); } }
+        else if (ph == 4) { PMARK(2); trkg_hop(1); PMARK(7); if (inject_pending) kf_inject_now(); PMARK(10); prop_ahead_next = true; kf_propagate();
+                            if (RANK_PRE4 > 0) { PMARK(11); if (RANK_PRE == 0) { nk = 0; samp_s = samp_ss = 0; samp_n = 0; } rank_slice(RANK_PRE, RANK_PRE + RANK_PRE4); } }
+        else trkg_topup(-2, 0, RANK_PRE + RANK_PRE4 > 0 ? 3 : 0);
+        if (INIT_DEFER && init_cut_pending) {   // first frame after the start: features of both groups, keyed on this frame
+            init_cut_pending = false;
+            if (inject_pending) kf_inject_now();
+            kf_clone(); R_wb_clone = R_wb; R_wb_hop = R_wb;
+            for (int g = 0; g < TG; g++) { R_hopg[g] = R_keyg[g] = R_wb; p_keyg[g] = p_w; dispg[g] = Vec3{0, 0, 0}; SI_KEY(g); t_keyg[g] = t_dispg[g] = last_t; }
+            trkg_topup(-1, 1, 2);
+            n_tracks = 0; par_sum = 0;
+        }
+        PMARK(14);
 #elif TRK_SCHED == 1
         // hops every 3 frames (G0 on ph 0/3, G1 on ph 1/4); the update has its own frame
         if (ph == 0) { trkg_hop(0); n_tracks = 0; par_sum = 0; trkg_collect(0); trkg_rekey(0); }
@@ -2856,7 +3487,7 @@ int32_t step(double t, const uint8_t* frame, const double* imu, int32_t imu_coun
         if (THRUST_ONLY) P[(IBA + 0) * NS + IBA + 0] = P[(IBA + 1) * NS + IBA + 1] = WIND_STATE ? SIG_WIND0 * SIG_WIND0 : 0;   // frozen states stay frozen
 #if TRK
         R_wb_clone = R_wb_hop = R_wb_key = R_wb;
-        for (int g = 0; g < TG; g++) { R_hopg[g] = R_keyg[g] = R_wb; p_keyg[g] = p_w; dispg[g] = Vec3{0, 0, 0}; t_keyg[g] = t_dispg[g] = last_t; }
+        for (int g = 0; g < TG; g++) { R_hopg[g] = R_keyg[g] = R_wb; p_keyg[g] = p_w; dispg[g] = Vec3{0, 0, 0}; SI_KEY(g); t_keyg[g] = t_dispg[g] = last_t; }
         for (int i = 0; i < N_TRACK; i++) feats[i].alive = 0;   // start the tracker again from this frame's next top-up
         n_tracks = 0; par_sum = 0;
         for (int i = 0; i < NS; i++)

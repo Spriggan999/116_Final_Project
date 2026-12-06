@@ -1,0 +1,3281 @@
+{
+  "seed": 1162026,
+  "epochs": 97,
+  "max_epochs": 1000,
+  "best_epoch": 57,
+  "stop_reason": "validation_plateau",
+  "patience": 40,
+  "min_delta": 0.0001,
+  "train_samples": 61306,
+  "validation_samples": 12454,
+  "training_scenes": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "validation_scene": 180,
+  "validation_scenes": [
+    180,
+    181,
+    182,
+    183
+  ],
+  "initial_validation_loss": 0.6002204051384559,
+  "validation_loss": 0.4743375571874472,
+  "warm_started": true,
+  "label_type": "binary",
+  "validation_history": [
+    0.5640853666342222,
+    0.5512231748837692,
+    0.5377684212647952,
+    0.5328358022066263,
+    0.5291648300794455,
+    0.5258708183582013,
+    0.5245709946522346,
+    0.5234708671386425,
+    0.5228538100536053,
+    0.523075500359902,
+    0.5218076797632071,
+    0.5212036967277527,
+    0.5213051919753735,
+    0.5207749100831839,
+    0.5203887338821704,
+    0.5185361183606662,
+    0.5184625203792865,
+    0.5170824252642118,
+    0.5158229034680587,
+    0.5147599898851835,
+    0.5121563374996185,
+    0.5069759854903588,
+    0.4961159917024466,
+    0.4870521861773271,
+    0.4829784402480492,
+    0.4804328382015228,
+    0.4792579504159781,
+    0.479145898268773,
+    0.477353586600377,
+    0.4795915209330045,
+    0.47868354274676395,
+    0.4786531191605788,
+    0.47863486179938686,
+    0.4777690814091609,
+    0.4769273285682385,
+    0.4756756333204416,
+    0.47788030826128447,
+    0.4765837169610537,
+    0.47677250321094805,
+    0.4761929443249336,
+    0.47496915551332325,
+    0.47562302305148196,
+    0.4759391087752122,
+    0.47656941643128026,
+    0.47473463186850917,
+    0.4753686762773074,
+    0.4769046100286337,
+    0.47570622655061573,
+    0.4764865545126108,
+    0.4750256079893846,
+    0.47739973205786485,
+    0.47550658079294056,
+    0.4760405421257019,
+    0.4757066873403696,
+    0.4760076174369225,
+    0.4749338122514578,
+    0.4743375571874472,
+    0.4759599222586705,
+    0.4755241572856903,
+    0.47565918473096996,
+    0.4752197494873634,
+    0.47538482455106884,
+    0.4750298605515407,
+    0.47573193449240464,
+    0.47535045330341047,
+    0.47472057204980117,
+    0.4754553804030785,
+    0.4752415900047009,
+    0.4754512974849114,
+    0.47498278892957246,
+    0.47488892536896926,
+    0.4748389675067021,
+    0.4749520833675678,
+    0.4751695394515991,
+    0.4748992415574881,
+    0.4745113505766942,
+    0.47478073147627026,
+    0.47462693086037266,
+    0.475110608797807,
+    0.47496326153094953,
+    0.47501755448488087,
+    0.4751321100271665,
+    0.4749933504141294,
+    0.4749431610107422,
+    0.4748389996015109,
+    0.47483832561052763,
+    0.4751545465909518,
+    0.4748547443976769,
+    0.4749245849939493,
+    0.47501094753925616,
+    0.47490488565885103,
+    0.4749440482029548,
+    0.4749683256332691,
+    0.47495820889106166,
+    0.4748876140667842,
+    0.4749267307611612,
+    0.4749812185764313
+  ],
+  "training_history": [
+    0.6088278668148772,
+    0.5916547723019939,
+    0.5786076758087383,
+    0.5684066748615579,
+    0.5611059145109107,
+    0.554181211883083,
+    0.54828775215714,
+    0.5442206205430904,
+    0.5416941136647736,
+    0.5401476878247844,
+    0.5393133164959133,
+    0.538611742510623,
+    0.5381861959003109,
+    0.5376902431433374,
+    0.5372294131889431,
+    0.5367911694908564,
+    0.5362585021151114,
+    0.5355402689534207,
+    0.5347888141168535,
+    0.533689887749096,
+    0.5320842224407347,
+    0.5292488814675859,
+    0.5225820915775151,
+    0.5128704248241035,
+    0.5062106627383575,
+    0.5030012927538411,
+    0.5017084757292853,
+    0.5009432430067517,
+    0.5004298127189887,
+    0.5002850202362101,
+    0.500008263238584,
+    0.4998109355781322,
+    0.49955956833718734,
+    0.49946887978606214,
+    0.499259026297402,
+    0.49902346941842046,
+    0.49913610431691646,
+    0.4989856066557726,
+    0.4987884626199389,
+    0.4987237163755052,
+    0.4986779502057424,
+    0.4986111212531392,
+    0.49845005260236663,
+    0.49841749004707814,
+    0.4983067358814359,
+    0.4982296584212745,
+    0.4981417737667142,
+    0.4981545593091389,
+    0.49809102261237165,
+    0.49804953306031546,
+    0.49791973662139954,
+    0.49794803774015,
+    0.49788839891015757,
+    0.4978585296470267,
+    0.4977583095289866,
+    0.4978225857035953,
+    0.4975842762457365,
+    0.4975533380934812,
+    0.49754947025215973,
+    0.49754526901722684,
+    0.49753057313261734,
+    0.4975050223016414,
+    0.49747311706096203,
+    0.49746694268147534,
+    0.49743445021750016,
+    0.4974646119498874,
+    0.49740259547101434,
+    0.4974080459325188,
+    0.4972967895642504,
+    0.49728066736244475,
+    0.4972679072423646,
+    0.4972680766109082,
+    0.49725954196585165,
+    0.4972582273278832,
+    0.4972557865888482,
+    0.49719740873018503,
+    0.497224298873329,
+    0.4972156620362422,
+    0.4972261996437308,
+    0.4971375285512576,
+    0.49713649195729975,
+    0.4971387087112655,
+    0.4971284783409963,
+    0.49712720839241387,
+    0.4971155574091285,
+    0.49711258955603926,
+    0.4971049493287192,
+    0.497095423191324,
+    0.4971190781063331,
+    0.4970908075472863,
+    0.497056278911313,
+    0.4970547256131618,
+    0.49705039362008974,
+    0.4970504159861722,
+    0.49704348295805517,
+    0.497044469949371,
+    0.4970378142739962
+  ],
+  "learning_rate_history": [
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.00025,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    0.000125,
+    6.25e-05,
+    6.25e-05,
+    6.25e-05,
+    6.25e-05,
+    6.25e-05,
+    6.25e-05,
+    6.25e-05
+  ],
+  "base_sha256": "40553f1ec76b925de677548427f737e7a04f6a423d148a140ccdc259ec07833f",
+  "public_episodes_used": false,
+  "data": [
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 2,
+      "seed": 1162226,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-2-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2093,
+          "windows": 93,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-2",
+            "seed": 1162226,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c4d6f96bebe1ed6b3be8195b8e59f5ce283ed9ba",
+              "scene_translation": [
+                -2.207751512527466,
+                -3.0697295665740967,
+                2.5669262409210205
+              ],
+              "scene_yaw": [
+                0.9511896371841431,
+                0.3086070716381073
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 107.992783
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-2-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2103,
+          "windows": 112,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-2",
+            "seed": 1162226,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c4d6f96bebe1ed6b3be8195b8e59f5ce283ed9ba",
+              "scene_translation": [
+                -1.4746183156967163,
+                -2.6503331661224365,
+                2.2570154666900635
+              ],
+              "scene_yaw": [
+                0.04453599825501442,
+                -0.9990077614784241
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 133.323425
+        }
+      ],
+      "sha256": "8b432c18ce9c704086abe616fecb01c44690466e1c34b2ab12bf2dc14c139a37"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 3,
+      "seed": 1162326,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-3-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2390,
+          "windows": 101,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-3",
+            "seed": 1162326,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1fc7a937fb6e1db4ea8cbc45ae87cbd374fe8481",
+              "scene_translation": [
+                -4.7362823486328125,
+                -1.8398979902267456,
+                2.5404300689697266
+              ],
+              "scene_yaw": [
+                0.8140975832939148,
+                -0.5807281136512756
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 127.896919
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-3-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2228,
+          "windows": 93,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-3",
+            "seed": 1162326,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1fc7a937fb6e1db4ea8cbc45ae87cbd374fe8481",
+              "scene_translation": [
+                -4.18208646774292,
+                -2.367004871368408,
+                3.189291000366211
+              ],
+              "scene_yaw": [
+                -0.3528704345226288,
+                -0.9356722235679626
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 116.401054
+        }
+      ],
+      "sha256": "b64fa46ebafe8d5f440f2f8254729cff62d14f0a3c9b770ec285509b2a5cafc9"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 4,
+      "seed": 1162426,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-4-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2003,
+          "windows": 106,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-4",
+            "seed": 1162426,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "94cbdedae1413ccebea0958ca6528a19f8fc5356",
+              "scene_translation": [
+                -7.7340087890625,
+                -6.393218517303467,
+                1.5311088562011719
+              ],
+              "scene_yaw": [
+                0.31109619140625,
+                -0.95037841796875
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 117.952057
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-4-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1835,
+          "windows": 85,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-4",
+            "seed": 1162426,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "94cbdedae1413ccebea0958ca6528a19f8fc5356",
+              "scene_translation": [
+                -4.1848602294921875,
+                -9.269689559936523,
+                1.7890950441360474
+              ],
+              "scene_yaw": [
+                0.7896896600723267,
+                -0.6135064959526062
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 127.709839
+        }
+      ],
+      "sha256": "07f52cf8dfe7632351846cadd879ccfb630ef344c9533bdf1edd79d4275891c5"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 5,
+      "seed": 1162526,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-5-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2095,
+          "windows": 100,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-5",
+            "seed": 1162526,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "4047585a48a5b4a0146d5e60b4c4bd97b0893268",
+              "scene_translation": [
+                -6.280601501464844,
+                -7.192528247833252,
+                1.816097617149353
+              ],
+              "scene_yaw": [
+                -0.299356073141098,
+                0.9541414976119995
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 129.537247
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-5-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1685,
+          "windows": 84,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-5",
+            "seed": 1162526,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "4047585a48a5b4a0146d5e60b4c4bd97b0893268",
+              "scene_translation": [
+                -8.01077938079834,
+                -3.2410264015197754,
+                2.485257863998413
+              ],
+              "scene_yaw": [
+                0.9543317556381226,
+                -0.2987489402294159
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 105.000771
+        }
+      ],
+      "sha256": "cbe70b6124d45fe7149d4287cade0638163fe020f474c9c346a416d8ccfb4bcf"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 6,
+      "seed": 1162626,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-6-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1631,
+          "windows": 73,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-6",
+            "seed": 1162626,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "8c279a38f88995c980c65857f49728d411577ed3",
+              "scene_translation": [
+                -5.89902400970459,
+                -7.104622840881348,
+                1.7435717582702637
+              ],
+              "scene_yaw": [
+                0.29634010791778564,
+                0.9550824761390686
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 123.773033
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-6-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1474,
+          "windows": 73,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-6",
+            "seed": 1162626,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "8c279a38f88995c980c65857f49728d411577ed3",
+              "scene_translation": [
+                -5.816816329956055,
+                -3.85154390335083,
+                1.8084269762039185
+              ],
+              "scene_yaw": [
+                0.3694022595882416,
+                0.9292696118354797
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 119.742233
+        }
+      ],
+      "sha256": "23373def0bba10b7f151f14ebf7a8bf590873f0310f660bd4b8ee59f3b8b552a"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 7,
+      "seed": 1162726,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-7-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1960,
+          "windows": 93,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-7",
+            "seed": 1162726,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1843ea6934dae8361dadf77948d6e31210799755",
+              "scene_translation": [
+                -4.9695868492126465,
+                -4.997676849365234,
+                1.1940068006515503
+              ],
+              "scene_yaw": [
+                0.9686342477798462,
+                0.24849086999893188
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 114.149139
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-7-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1758,
+          "windows": 91,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-7",
+            "seed": 1162726,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1843ea6934dae8361dadf77948d6e31210799755",
+              "scene_translation": [
+                -7.749406337738037,
+                -2.151737689971924,
+                1.110395073890686
+              ],
+              "scene_yaw": [
+                -0.7594736814498901,
+                0.6505380272865295
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 116.930313
+        }
+      ],
+      "sha256": "18fbd1f53748f87581eaaa1578128cb4d61460e0652855693c22fa7f13f1d842"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 8,
+      "seed": 1162826,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-8-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2360,
+          "windows": 47,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-8",
+            "seed": 1162826,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c541d1918e99435f988f757adef57b9f8e095bc3",
+              "scene_translation": [
+                -8.11652946472168,
+                -26.560800552368164,
+                2.5610275268554688
+              ],
+              "scene_yaw": [
+                0.9679458141326904,
+                0.2511591613292694
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 115.514175
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-8-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2590,
+          "windows": 106,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-8",
+            "seed": 1162826,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c541d1918e99435f988f757adef57b9f8e095bc3",
+              "scene_translation": [
+                -3.066692352294922,
+                -7.47263240814209,
+                2.338895559310913
+              ],
+              "scene_yaw": [
+                -0.5815442800521851,
+                -0.813514769077301
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 111.927643
+        }
+      ],
+      "sha256": "c378de62a0a6891c153fe3fa23ed6e295ef4752fee915245effbd22cc12091e7"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 9,
+      "seed": 1162926,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-9-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2060,
+          "windows": 102,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-9",
+            "seed": 1162926,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "3df2e0a5b30747554aeff62122b260118a827cd0",
+              "scene_translation": [
+                -5.408287525177002,
+                -3.9290292263031006,
+                0.895179808139801
+              ],
+              "scene_yaw": [
+                0.9791734218597412,
+                0.20302574336528778
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 111.447754
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-9-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1927,
+          "windows": 97,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-9",
+            "seed": 1162926,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "3df2e0a5b30747554aeff62122b260118a827cd0",
+              "scene_translation": [
+                -1.941544771194458,
+                -3.009688377380371,
+                1.5837022066116333
+              ],
+              "scene_yaw": [
+                -0.32960808277130127,
+                -0.9441178441047668
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 121.036957
+        }
+      ],
+      "sha256": "4f43512c8614c78c7725b2534b6dd9de5fad7f31f6888d6dc9b6ce0e5274c0d1"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 10,
+      "seed": 1163026,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-10-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1618,
+          "windows": 100,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-10",
+            "seed": 1163026,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "6f85d9e6a570af83141f092762d1cb8f1899f4ed",
+              "scene_translation": [
+                -5.714166641235352,
+                -1.3445782661437988,
+                2.8627729415893555
+              ],
+              "scene_yaw": [
+                0.9883472919464111,
+                0.1522158980369568
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 118.538437
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-10-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1280,
+          "windows": 57,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-10",
+            "seed": 1163026,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "6f85d9e6a570af83141f092762d1cb8f1899f4ed",
+              "scene_translation": [
+                -3.993760347366333,
+                -4.767694473266602,
+                2.6285533905029297
+              ],
+              "scene_yaw": [
+                -0.10633952170610428,
+                0.9943298697471619
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 105.049248
+        }
+      ],
+      "sha256": "6c868ab79e8714cc5508531c90f1eaff6170e3d4d754d5a6c8f6064de56942d2"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 11,
+      "seed": 1163126,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-11-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1640,
+          "windows": 77,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-11",
+            "seed": 1163126,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "bcb4327d02ac80b4b1a7743e7eed14bd1f6a4b94",
+              "scene_translation": [
+                -1.8524367809295654,
+                -1.9418331384658813,
+                0.9734870195388794
+              ],
+              "scene_yaw": [
+                0.209378182888031,
+                0.9778347611427307
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 109.80294
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-11-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1904,
+          "windows": 92,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-11",
+            "seed": 1163126,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "bcb4327d02ac80b4b1a7743e7eed14bd1f6a4b94",
+              "scene_translation": [
+                -1.2616537809371948,
+                -2.581591844558716,
+                1.444419026374817
+              ],
+              "scene_yaw": [
+                -0.9530024528503418,
+                -0.3029625117778778
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 132.333832
+        }
+      ],
+      "sha256": "9f16c518b8d9b771f922915ad9fe59890cb5acbc9e229186b2070f41d3f4305c"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 12,
+      "seed": 1163226,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-12-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1953,
+          "windows": 90,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-12",
+            "seed": 1163226,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "42a4adb00151247e3af90da2ce3c3fd2aab9aaa5",
+              "scene_translation": [
+                -3.5984046459198,
+                -1.17160165309906,
+                1.8851149082183838
+              ],
+              "scene_yaw": [
+                -0.9994010925292969,
+                -0.03460494428873062
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 129.291626
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-12-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2079,
+          "windows": 104,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-12",
+            "seed": 1163226,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "42a4adb00151247e3af90da2ce3c3fd2aab9aaa5",
+              "scene_translation": [
+                -5.920273303985596,
+                -1.0862047672271729,
+                1.4554837942123413
+              ],
+              "scene_yaw": [
+                0.9736234545707703,
+                -0.22816075384616852
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 111.744263
+        }
+      ],
+      "sha256": "9acb8b66d1134167afa4f85600d2f8a631316bc507d20101b526fdf9ec3eca95"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 13,
+      "seed": 1163326,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-13-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1992,
+          "windows": 114,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-13",
+            "seed": 1163326,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "78e165ddaeb579f644dd8d8c61f98da3e93b026d",
+              "scene_translation": [
+                -2.554556369781494,
+                -9.356592178344727,
+                2.043811798095703
+              ],
+              "scene_yaw": [
+                0.20375238358974457,
+                -0.9790224432945251
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 127.228981
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-13-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1611,
+          "windows": 104,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-13",
+            "seed": 1163326,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "78e165ddaeb579f644dd8d8c61f98da3e93b026d",
+              "scene_translation": [
+                -11.578901290893555,
+                -6.062293529510498,
+                0.9503263235092163
+              ],
+              "scene_yaw": [
+                0.9846472144126892,
+                -0.17455606162548065
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 134.450317
+        }
+      ],
+      "sha256": "e3b049a77c99c4bf1637f6ad3f6f3b052ddd951891a03850aafa53aec05126be"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 14,
+      "seed": 1163426,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-14-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1985,
+          "windows": 91,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-14",
+            "seed": 1163426,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1d8e3111194223777bd7d7da335cd7dd86d4420a",
+              "scene_translation": [
+                -2.2453250885009766,
+                -5.550999641418457,
+                1.2341923713684082
+              ],
+              "scene_yaw": [
+                0.036308132112026215,
+                0.9993406534194946
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 132.918213
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-14-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2015,
+          "windows": 102,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-14",
+            "seed": 1163426,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "1d8e3111194223777bd7d7da335cd7dd86d4420a",
+              "scene_translation": [
+                -1.9922599792480469,
+                -4.8979997634887695,
+                1.1868269443511963
+              ],
+              "scene_yaw": [
+                0.01816299557685852,
+                0.9998350143432617
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 109.227386
+        }
+      ],
+      "sha256": "1d35ccc73df5a63bc7e81cbe52a3f7b9254ed5ed9a8b35e955a0120404b8039c"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 15,
+      "seed": 1163526,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-15-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1439,
+          "windows": 97,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-15",
+            "seed": 1163526,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "cc4d236c5701e9143f987e861ec2b78ba76b7462",
+              "scene_translation": [
+                -4.852202892303467,
+                -8.510555267333984,
+                2.127711296081543
+              ],
+              "scene_yaw": [
+                -0.9051007032394409,
+                0.4251972436904907
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 109.111855
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-15-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1359,
+          "windows": 81,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-15",
+            "seed": 1163526,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "cc4d236c5701e9143f987e861ec2b78ba76b7462",
+              "scene_translation": [
+                -8.065513610839844,
+                -9.966381072998047,
+                1.7306581735610962
+              ],
+              "scene_yaw": [
+                0.9991799592971802,
+                0.04048895835876465
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 113.514183
+        }
+      ],
+      "sha256": "53b1ec8e9412b54b853ac0e1f9faa2dbc74a82ed817e213e0c1c988be4f6c124"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 16,
+      "seed": 1163626,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-16-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2206,
+          "windows": 91,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-16",
+            "seed": 1163626,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "7120fee4b9d6f47e63e83a0105daa69a3078b20a",
+              "scene_translation": [
+                -2.6610329151153564,
+                -2.359586238861084,
+                1.663601279258728
+              ],
+              "scene_yaw": [
+                0.5629613399505615,
+                0.8264832496643066
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 109.260597
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-16-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 2303,
+          "windows": 70,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-16",
+            "seed": 1163626,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "7120fee4b9d6f47e63e83a0105daa69a3078b20a",
+              "scene_translation": [
+                -2.6610329151153564,
+                -2.359586238861084,
+                1.663601279258728
+              ],
+              "scene_yaw": [
+                -0.022076526656746864,
+                -0.9997562766075134
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 126.152771
+        }
+      ],
+      "sha256": "63e4bcee041a9f68ddcaf220c112d7d42b6e488973771317210f7c89ebda26b5"
+    },
+    {
+      "split": "train",
+      "round": 0,
+      "scene_id": 17,
+      "seed": 1163726,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-17-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1808,
+          "windows": 85,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-17",
+            "seed": 1163726,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "ddefe2b722880951f60d4c6099e2f449bee14070",
+              "scene_translation": [
+                -1.2204252481460571,
+                -6.720638751983643,
+                1.889737606048584
+              ],
+              "scene_yaw": [
+                -0.31455543637275696,
+                -0.9492390751838684
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 110.907051
+        },
+        {
+          "name": "hybrid_train_0000-ProcTHOR-Train-17-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1922,
+          "windows": 100,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-17",
+            "seed": 1163726,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "ddefe2b722880951f60d4c6099e2f449bee14070",
+              "scene_translation": [
+                -5.256120204925537,
+                -7.7328009605407715,
+                1.7609866857528687
+              ],
+              "scene_yaw": [
+                0.42487454414367676,
+                0.90525221824646
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 120.582237
+        }
+      ],
+      "sha256": "7c7b561f7ecfa2a021006cdc510512ecf16ae1d30368eed7a37608c34912955e"
+    },
+    {
+      "split": "validation",
+      "round": 0,
+      "scene_id": 180,
+      "seed": 11180026,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-180-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1475,
+          "windows": 67,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-180",
+            "seed": 11180026,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c0589f0e0d97ec944224d0ca93994eac36b2f3db",
+              "scene_translation": [
+                -4.679853439331055,
+                -6.898967742919922,
+                2.1331491470336914
+              ],
+              "scene_yaw": [
+                0.23563319444656372,
+                0.9718420505523682
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 132.810883
+        },
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-180-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1572,
+          "windows": 81,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-180",
+            "seed": 11180026,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "c0589f0e0d97ec944224d0ca93994eac36b2f3db",
+              "scene_translation": [
+                -4.1534504890441895,
+                -4.727879524230957,
+                2.301340341567993
+              ],
+              "scene_yaw": [
+                -0.11471524089574814,
+                0.9933984279632568
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 108.305031
+        }
+      ],
+      "sha256": "50b8b022fed14ae145c71748f6ca715ea271aa38cdf3f77745c390e8ad1cd2a9"
+    },
+    {
+      "split": "validation",
+      "round": 0,
+      "scene_id": 181,
+      "seed": 11180126,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-181-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1461,
+          "windows": 86,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-181",
+            "seed": 11180126,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "ba2ed10d3753906b226188abadd652055b14289a",
+              "scene_translation": [
+                -1.266023874282837,
+                -1.1848156452178955,
+                1.795197606086731
+              ],
+              "scene_yaw": [
+                -0.9668582677841187,
+                -0.2553137540817261
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 119.064049
+        },
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-181-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1434,
+          "windows": 88,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-181",
+            "seed": 11180126,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "ba2ed10d3753906b226188abadd652055b14289a",
+              "scene_translation": [
+                -4.131525993347168,
+                -1.8504663705825806,
+                1.0389682054519653
+              ],
+              "scene_yaw": [
+                -0.7618750333786011,
+                0.6477240324020386
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 134.834518
+        }
+      ],
+      "sha256": "3f5e70b275d34dca0cf13ff40ed14b39aacdfc72776c0b3d07f4d0e5b6bb2299"
+    },
+    {
+      "split": "validation",
+      "round": 0,
+      "scene_id": 182,
+      "seed": 11180226,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-182-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1370,
+          "windows": 71,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-182",
+            "seed": 11180226,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "15aee8e895071272e384eb2dfecbf5b5d7625c24",
+              "scene_translation": [
+                -1.708730936050415,
+                -5.249700546264648,
+                1.8364688158035278
+              ],
+              "scene_yaw": [
+                0.1782587617635727,
+                0.9839836359024048
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 110.148148
+        },
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-182-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1575,
+          "windows": 99,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-182",
+            "seed": 11180226,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "15aee8e895071272e384eb2dfecbf5b5d7625c24",
+              "scene_translation": [
+                -6.700705051422119,
+                -7.305295944213867,
+                1.4200490713119507
+              ],
+              "scene_yaw": [
+                -0.6225912570953369,
+                0.7825471758842468
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 110.439293
+        }
+      ],
+      "sha256": "c354aa418f29ea6d40371db746ea4ba0456830efa50d30e7f1a7dc44ac96d8e7"
+    },
+    {
+      "split": "validation",
+      "round": 0,
+      "scene_id": 183,
+      "seed": 11180326,
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 2,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 60.0,
+        "waypoints": 48,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+        "fov": 120.0
+      },
+      "episodes": [
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-183-0000",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1738,
+          "windows": 79,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-183",
+            "seed": 11180326,
+            "instance": 0,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "e0250aab5a635efecca1fef14f6e5f298a4c3145",
+              "scene_translation": [
+                -1.697209119796753,
+                -4.003032207489014,
+                2.438608169555664
+              ],
+              "scene_yaw": [
+                -0.9847058653831482,
+                -0.17422492802143097
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 122.070435
+        },
+        {
+          "name": "hybrid_validation_0000-ProcTHOR-Train-183-0001",
+          "frames": 1200,
+          "duration_s": 59.95,
+          "patches": 1829,
+          "windows": 100,
+          "meta": {
+            "source": "hyperdrone",
+            "scene": "ProcTHOR-Train-183",
+            "seed": 11180326,
+            "instance": 1,
+            "sub_frames": 1,
+            "spawn": {
+              "drone": [
+                0
+              ],
+              "poses": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "scene": "e0250aab5a635efecca1fef14f6e5f298a4c3145",
+              "scene_translation": [
+                -8.671080589294434,
+                -6.932005405426025,
+                0.7708348631858826
+              ],
+              "scene_yaw": [
+                0.3630780279636383,
+                0.9317587614059448
+              ],
+              "shutter_fraction": 1.0
+            },
+            "hyperdrone": {
+              "hyperdrone": "0.1.10",
+              "hyperlux": "0.1.10"
+            },
+            "sim": {
+              "width": 640,
+              "height": 480,
+              "instances": 2,
+              "frame_rate_hz": 20.0,
+              "duration_seconds": 60.0,
+              "waypoints": 48,
+              "fov_range": 15.0,
+              "hold_seconds": 1.0,
+              "spool": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training/spool",
+              "fov": 120.0
+            },
+            "regularized": {
+              "filled_frames": 0,
+              "resampled_imu_windows": 1
+            }
+          },
+          "horizontal_fov_degrees": 127.152512
+        }
+      ],
+      "sha256": "e7b0fb960132929e49c5bb698ad7098174763cd4e5cfde26b57f802d66f3c611"
+    }
+  ],
+  "generation": {
+    "train_scenes": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "validation_scenes": [
+      180,
+      181,
+      182,
+      183
+    ],
+    "episodes_per_scene": 2,
+    "duration": 60.0,
+    "instances": 2,
+    "seed": 1162026,
+    "fov": 120.0,
+    "fov_range": 15.0,
+    "waypoints": 48,
+    "hold_seconds": 1.0,
+    "base_sha256": "40553f1ec76b925de677548427f737e7a04f6a423d148a140ccdc259ec07833f",
+    "collector_hooks_sha256": "2c0e9e6ac10a3828aa237f4aeda13c3170d26f8d008c3036186dc0c75f6c5ef9",
+    "trace_schema": 1
+  },
+  "training_strategy": "fixed_dataset",
+  "training_run": "/home/cc/eecs116/fa26/class/eecs116-aaq/Documents/project_3/viobench/viobench/solution/examples/python/3_deterministic_hybrid/fresh_training",
+  "training_data_sha256": "b06afdc877396eb4be4b33c6de597779e617487be1c4fb165e18b51d679b9324"
+}

@@ -1,0 +1,432 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{pgfpages}
+\ifdefined\withnotes
+  \setbeameroption{show notes on second screen=right}
+\fi
+
+\definecolor{navy}{HTML}{17384B}
+\definecolor{teal}{HTML}{007F79}
+\definecolor{rust}{HTML}{C45D32}
+\definecolor{paper}{HTML}{F3F6F7}
+\definecolor{muted}{HTML}{526B7A}
+\setbeamercolor{normal text}{fg=navy,bg=paper}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{block title}{fg=white,bg=teal}
+\setbeamercolor{block body}{fg=navy,bg=white}
+\setbeamercolor{alerted text}{fg=rust}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{itemize item}{\small\raisebox{.12ex}{\textbullet}}
+\setbeamertemplate{footline}{\hspace{7mm}\scriptsize\color{muted}VIOBENCH\quad /\quad MODEL ARCHITECTURES\hfill\insertframenumber\hspace{7mm}\vspace{3mm}}
+\setbeamertemplate{frametitle}{\vspace{3mm}\insertframetitle\par\vspace{1mm}{\color{teal}\rule{\textwidth}{.6pt}}}
+\setbeamertemplate{note page}[plain]
+\title{One estimator, two design choices}
+\hypersetup{pdftitle={One estimator, two design choices},
+  pdfsubject={Translation scale and ultra visual-inertial odometry architectures}}
+
+\tikzset{
+  box/.style={draw=teal,fill=white,rounded corners=2pt,minimum height=10mm,
+    align=center,font=\small,inner sep=5pt,line width=.7pt},
+  orangebox/.style={box,draw=rust},
+  flow/.style={-{Latex[length=2mm]},thick,draw=navy},
+  faint/.style={draw=muted!40,line width=.4pt},
+  neuron/.style={circle,draw=teal,fill=white,minimum size=5mm,inner sep=0pt},
+}
+\newcommand{\takeaway}[1]{\par\vfill\begin{beamercolorbox}[wd=\textwidth,sep=2.2mm]{block title}\small\bfseries #1\end{beamercolorbox}}
+\newcommand{\source}[1]{{\par\vspace{1.4mm}\fontsize{6.5}{7.5}\selectfont\color{muted}#1\par}}
+\newcommand{\sectionlabel}[1]{{\scriptsize\color{teal}\bfseries\MakeUppercase{#1}\par\vspace{1mm}}}
+
+\begin{document}
+
+% 1: Establish the explanatory structure before introducing implementation detail.
+\begin{frame}[plain]
+\vspace{5mm}
+\sectionlabel{EECS 116 / visual-inertial odometry}
+{\Huge\bfseries One estimator,\\two design choices\par}
+\vspace{5mm}
+{\large Understanding \texttt{translation\_scale\_normal\_new.wasm}\\[1mm]
+and \texttt{ultra\_uf2.wasm}\par}
+\vspace{7mm}
+\begin{tikzpicture}
+  \node[box,text width=5.7cm,minimum height=17mm] (s) {\textbf{Translation scale}\\Improve the distance measurement};
+  \node[orangebox,text width=5.7cm,minimum height=17mm,right=6mm of s] {\textbf{Ultra}\\Reduce peak work per frame};
+\end{tikzpicture}
+\vfill
+{\small\color{muted}Shared backbone $\rightarrow$ distance problem $\rightarrow$ compute problem $\rightarrow$ tradeoffs}
+\source{Source-informed architecture explanation. Exact artifact build flags are unrecorded; see the appendix.}
+\note{Start with the common estimator. Then introduce two separate engineering problems: uncertainty in visual distance and limited compute per frame. Explain each variant as a modification of the same backbone. WASM is the deployment format. The filenames do not by themselves establish source revisions or compile flags.}
+\end{frame}
+
+% 2: The same diagram is reused conceptually throughout the talk.
+\begin{frame}{Both start from the same estimation backbone}
+\sectionlabel{1 / Shared estimator}
+\centering
+\begin{tikzpicture}[node distance=6mm]
+  \node[box,text width=2.2cm] (imu) at (0,1.5) {IMU samples};
+  \node[box,text width=3.0cm] (pred) at (4.2,1.5) {Predict attitude,\\velocity and position};
+  \node[box,text width=2.2cm] (img) at (0,-.1) {Camera images};
+  \node[box,text width=3.0cm] (vis) at (4.2,-.1) {Track patches\\and estimate movement};
+  \node[box,text width=2cm,minimum height=14mm] (ekf) at (8, .7) {Error-state\\Kalman filter};
+  \node[box,text width=1.4cm] (out) at (10.6,.7) {Pose +\\velocity};
+  \draw[flow] (imu)--(pred);
+  \draw[flow] (img)--(vis);
+  \draw[flow] (pred.east)--++(.35,0)-|(ekf.north);
+  \draw[flow] (vis.east)--++(.35,0)-|(ekf.south);
+  \draw[flow] (ekf)--(out);
+\end{tikzpicture}
+\par\vspace{2mm}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Fast prediction}
+\small Gyro and acceleration propagate the state between visual corrections.
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Visual correction}
+\small Tracked image features constrain movement over a window of frames.
+\end{block}
+\end{columns}
+\takeaway{Both variants predict with the IMU and correct with the camera.}
+\source{Related implementations: 2\_deterministic/solution\_ultra.cpp; 3\_deterministic\_hybrid/common/estimator.inc.}
+\note{Walk through the IMU branch first, then the image branch, and finally the filter. The shared filter has 18 error states: three each for position, velocity, attitude, accelerometer bias, gyro bias and a cloned past position. The clone lets vision constrain displacement since an earlier time. The nominal pose is separate from this error vector. Both return 13 values: position, quaternion, linear velocity and angular velocity.}
+\end{frame}
+
+% 3: Explain why two sensing modalities are combined.
+\begin{frame}{The two sensors provide complementary information}
+\sectionlabel{1 / Shared estimator}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{IMU: short-term motion prediction}
+\small
+\begin{itemize}
+  \item Gyroscope measures angular velocity.
+  \item Accelerometer helps propagate velocity and position after gravity handling.
+  \item Small biases accumulate into drift.
+\end{itemize}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Camera: constraints from the scene}
+\small
+\begin{itemize}
+  \item Texture provides recognizable patches.
+  \item Gyro-guided Lucas--Kanade tracks them.
+  \item Geometry constrains displacement; depth makes distance harder.
+\end{itemize}
+\end{block}
+\end{columns}
+\vspace{4mm}
+\centering
+\begin{tikzpicture}
+\node[box,text width=3.2cm] (a) {Inertial prediction};
+\node[box,text width=3.2cm,right=12mm of a] (b) {Visual measurement};
+\node[box,text width=3.0cm,right=12mm of b] (c) {Fused state estimate};
+\draw[flow](a)--(b);\draw[flow](b)--(c);
+\end{tikzpicture}
+\takeaway{The filter uses visual measurements to correct an evolving inertial estimate.}
+\source{Related integrate(), track\_subset(), direction\_update() and filter update functions.}
+\note{The small diagram is a conceptual prediction--correction sequence, not a claim that the IMU is an image input. Gyro motion is also used to predict patch locations. Startup uses about half a second of IMU for gravity orientation and rest-dependent gyro calibration. Weak texture and low parallax limit useful visual corrections. The monocular frontend does not reconstruct a complete metric depth map.}
+\end{frame}
+
+% 4: Introduce the first problem with a code-native geometric figure.
+\begin{frame}{Problem 1: image motion does not directly reveal distance}
+\sectionlabel{2 / Motivate translation scale}
+\begin{columns}[c]
+\column{.52\textwidth}
+\centering
+\begin{tikzpicture}[scale=.65,transform shape]
+  \coordinate (A) at (0,0);\coordinate (B) at (2.8,0);
+  \coordinate (P) at (1.2,3);\coordinate (Q) at (1.2,5);
+  \draw[flow] (-.6,0)--(3.5,0) node[right,font=\small] {camera travel};
+  \fill[navy](A)circle(3pt) node[below=3mm,font=\small]{$C_0$};
+  \fill[navy](B)circle(3pt) node[below=3mm,font=\small]{$C_1$};
+  \draw[teal,thick](A)--(P)--(B);
+  \draw[rust,dashed,thick](A)--(Q)--(B);
+  \fill[teal](P)circle(3pt) node[right=2mm,font=\small]{near point};
+  \fill[rust](Q)circle(3pt) node[right=2mm,font=\small]{far point};
+  \node[font=\small,align=center,text width=5.5cm] at (1.5,-1.2) {The same camera translation produces\\different parallax at different depths.};
+\end{tikzpicture}
+\column{.45\textwidth}
+\small
+\textbf{Direction} comes from matched bearings after rotation compensation.
+\vspace{3mm}
+\textbf{Distance} uses an approximate depth factor:
+\[
+  d_0=\frac{\bar\pi}{f}D_{\mathrm{prior}}.
+\]
+\begin{itemize}
+\item $\bar\pi$: mean translational parallax
+\item $f$: focal length in tracking pixels
+\item $D_{\mathrm{prior}}$: fixed depth-like factor
+\end{itemize}
+\end{columns}
+\takeaway{Translation scale targets the depth approximation inside the distance measurement.}
+\source{estimator.inc: direction\_update(), dmeas = last\_parallax / fx\_s * PAR\_SPEED. Diagram is schematic.}
+\note{For intuition, translational image motion depends on displacement divided by depth. A single camera therefore leaves depth and translation coupled. The code estimates direction from cross products of predicted and measured bearings, using the smallest eigenvector of a sum of outer products and a robust refit. It then uses parallax times a depth-like constant to construct a scalar displacement measurement. The network corrects that scalar approximation. This does not imply that all monocular-inertial systems lack metric scale observability.}
+\end{frame}
+
+% 5: A precise neural architecture, without portraying the whole system as learned.
+\begin{frame}{Translation scale adds a tiny measurement network}
+\sectionlabel{2 / Architecture of the learned correction}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[box,text width=2.1cm] (features) at (0,0) {8 window\\statistics};
+  \node[box,text width=1.8cm] (norm) at (2.8,0) {Normalize};
+  \node[box,text width=2.2cm] (hidden) at (5.7,0) {Linear $8\to8$\\ReLU};
+  \node[box,text width=2cm] (log) at (8.7,0) {Linear $8\to1$\\log correction};
+  \draw[flow](features)--(norm);\draw[flow](norm)--(hidden);\draw[flow](hidden)--(log);
+  \node[orangebox,text width=4.8cm] (s) at (7.2,-1.5) {$s=\exp\!\bigl(\operatorname{clamp}(z,-\ln2,\ln2)\bigr)$};
+  \draw[flow](log.south)--++(0,-.35)-|(s.north);
+  \node[box,text width=3.8cm] (meas) at (1.9,-1.5) {$d_{\mathrm{corrected}}=s\,d_0$};
+  \draw[flow](s)--(meas);
+\end{tikzpicture}
+\vspace{3mm}
+\begin{columns}[T]
+\column{.47\textwidth}
+\small\textbf{81 trainable parameters}\\[1mm]
+$64$ weights $+\,8$ biases $+\,8$ weights $+\,1$ bias.
+\column{.49\textwidth}
+\small\textbf{One bounded adjustment}\\[1mm]
+$0.5\leq s\leq2$; the existing filter fuses the corrected displacement.
+\end{columns}
+\takeaway{The learned component adjusts a visual measurement before it enters the Kalman filter.}
+\source{models/translation\_scale/solution.cpp and weights.h; common/network.h; estimator.inc, HYBRID\_MODE == 5.}
+\note{The eight inputs are parallax divided by focal length, direction-fit quality, tracked fraction, inlier fraction, predicted displacement magnitude, linear speed, angular speed and window duration. Source-specific scaling precedes learned-data normalization. The network uses an eight-unit ReLU hidden layer. Training labels are the clipped log ratio of true displacement projected onto the estimated direction to the baseline distance, on valid direction-consistent windows. Ground truth is used only for training. Weights and loops compile into C++; the measured module does not call Python.}
+\end{frame}
+
+% 6: Work through a numerical example without claiming measured improvement.
+\begin{frame}{A worked example: correcting a 10 cm visual estimate}
+\sectionlabel{2 / What the network changes}
+\begin{columns}[c]
+\column{.56\textwidth}
+\centering
+\begin{tikzpicture}[x=.39cm,y=.8cm]
+  \draw[flow] (0,0)--(16.8,0);
+  \foreach \x in {0,5,10,15}{\draw (\x,-.08)--(\x,.08) node[below=2mm,font=\small]{\x};}
+  \node[font=\small] at (17.1,-.45){cm};
+  \draw[-{Latex[length=3mm]},line width=2.5pt,teal](0,1)--(10,1);
+  \node[anchor=west,font=\small,text=teal] at (0,1.45){Original proxy: $d_0=10$ cm};
+  \draw[-{Latex[length=3mm]},line width=2.5pt,rust](0,2.5)--(15,2.5);
+  \node[anchor=west,font=\small,text=rust] at (0,2.95){Corrected measurement: $15$ cm};
+\end{tikzpicture}
+\column{.41\textwidth}
+\begin{block}{Illustrative network output}
+\[
+z=\ln(1.5)\quad\Rightarrow\quad s=1.5
+\]
+\[
+d_{\mathrm{corrected}}=1.5(10)=15\text{ cm}
+\]
+\end{block}
+\small The filter still weighs this measurement against its prediction and uncertainty.
+\end{columns}
+\vspace{3mm}
+\small\textbf{Preserved components:} patch selection, Lucas--Kanade tracking, direction geometry and the error-state filter.
+\takeaway{A corrected distance measurement influences the pose; it does not directly overwrite it.}
+\source{Numerical illustration, not a benchmark result. estimator.inc: scale\_factor and the displacement measurement row.}
+\note{Point out that the corrected distance is a measurement for a visual window, not the final camera position. The Kalman gain, predicted state, uncertainty and gates determine its effect. The direction is still computed geometrically. The existing displacement-noise formula also depends on the corrected displacement, so variance changes indirectly, without a separate confidence network. The multiplier is bounded but does not guarantee improvement.}
+\end{frame}
+
+% 7: Motivate scheduling with an explicitly qualitative graphic.
+\begin{frame}{Problem 2: one expensive frame can exceed the budget}
+\sectionlabel{3 / Motivate ultra}
+\begin{columns}[c]
+\column{.62\textwidth}
+\centering
+\begin{tikzpicture}[x=.74cm,y=.045cm]
+  \draw[flow](0,0)--(8.7,0) node[below,font=\small]{frame};
+  \draw[flow](0,0)--(0,66) node[above,font=\small]{work};
+  \foreach \i/\h in {1/15,2/18,3/58,4/14,5/19,6/17,7/56,8/16}{\fill[teal] (\i-.28,0) rectangle (\i+.02,\h);}
+  \draw[rust,dashed,thick](0,44)--(8.4,44) node[right,font=\scriptsize]{budget};
+  \node[font=\scriptsize,align=center,text=muted] at (4,-19){Conceptual workload only; heights are not measured fuel.};
+\end{tikzpicture}
+\column{.34\textwidth}
+\small Heavy stages can collide:
+\begin{itemize}
+\item Rank image patches
+\item Track many patches
+\item Propagate covariance
+\item Apply filter updates
+\end{itemize}
+\vspace{2mm}
+The \textbf{maximum} work in a frame matters alongside the average.
+\end{columns}
+\takeaway{Ultra tackles peak computation by reducing the budget and staging expensive work.}
+\source{Conceptual motivation for solution\_ultra.cpp; fuel is metered execution work, not wall-clock time.}
+\note{This chart is deliberately conceptual; do not quote its bar heights as data. The same total work can be distributed differently, but ultra also reduces the amount of vision work. A fuel limit applies to execution, not necessarily physical milliseconds or energy. Real scheduling does not guarantee perfectly equal cost across all frames.}
+\end{frame}
+
+% 8: Concrete architecture changes, distinct from scheduling alone.
+\begin{frame}{Ultra keeps the estimator and uses a smaller visual budget}
+\sectionlabel{3 / Architecture of the deterministic variant}
+\begin{columns}[T]
+\column{.47\textwidth}
+\begin{block}{Reduce work}
+\small
+\begin{itemize}
+\item 9 target patches; $12\times8$ candidate grid
+\item $8\times8$ patch templates
+\item Float32 filter covariance
+\item SIMD patch operations
+\item Vision gyro-bias correction disabled
+\end{itemize}
+\end{block}
+\column{.49\textwidth}
+\begin{block}{Spread work}
+\small
+\begin{itemize}
+\item Rank candidates over 4 frames
+\item Cut and track 3 patch subsets
+\item Split covariance propagation into stages
+\item Form filter rows, then apply them across later frames
+\end{itemize}
+\end{block}
+\end{columns}
+\par\vspace{2mm}
+\small\textbf{Retained:} inertial prediction, geometric direction estimation and filter fusion.
+\takeaway{Ultra has no learned component; its changes are computational and organizational.}
+\source{Related source defaults in 2\_deterministic/solution\_ultra.cpp. Exact uf2 compile-time overrides are unverified.}
+\note{Nine is the target count, not a guarantee that all patches produce valid matches. MIN\_TRACKS is four. Disabling vision-based gyro-bias correction does not remove gyroscope prediction or the gyro-bias state. The ultra code still uses the same error-state filter and the fixed parallax-distance proxy. The float covariance helper names in the provided binary support this source-family interpretation, but a hash-linked build recipe is missing.}
+\end{frame}
+
+% 9: Timing is shown precisely, but without falsely implying identical stage costs.
+\begin{frame}{Ultra spreads visual corrections over an 18-frame cycle}
+\sectionlabel{3 / Source-default steady-state schedule}
+\centering
+\begin{tikzpicture}[x=.77cm,y=1cm]
+  \foreach \i/\phase/\task/\col in {
+    0/{0--3}/{Rank}/teal,
+    1/{4--5}/{Propagate\\+ clone}/navy,
+    2/{6--8}/{Cut\\templates}/teal,
+    3/{9--10}/{Propagate\\ahead}/navy,
+    4/{11--13}/{Track}/teal,
+    5/{14}/{Direction}/rust,
+    6/{15--16}/{Apply\\rows}/rust,
+    7/{17}/{Velocity\\prior}/navy}{
+    \fill[\col] (2*\i,0) rectangle (2*\i+1.94,1.55);
+    \node[text=white,font=\small\bfseries] at (2*\i+.97,1.23) {\phase};
+    \node[text=white,font=\scriptsize,align=center] at (2*\i+.97,.60) {\task};
+  }
+  \draw[flow](0,-.35)--(15.9,-.35);
+  \node[box,text width=11.3cm,minimum height=12mm] at (7.95,-1.35) {Every frame: integrate IMU $\rightarrow$ update the state $\rightarrow$ return camera pose};
+\end{tikzpicture}
+\par\vspace{2mm}
+\small Stage widths are schematic. Phase labels specify the number of frames.\\[2mm]
+The full cycle is longer than the interval between pose outputs.
+\takeaway{Less frequent visual corrections can coexist with a pose estimate on every frame.}
+\source{solution\_ultra.cpp: step(), ULTRA branch; R=4, S=3, H=1, KF\_LEN=5 gives WIN=18.}
+\note{Explain each block briefly rather than reading all phases. Phases 0--3 rank candidates, 4--5 propagate and clone, 6--8 cut templates, 9--10 propagate ahead, 11--13 track, 14 form direction rows, 15--16 apply them, and 17 apply the velocity prior. This is derived from the available source defaults and could change with compiler overrides. An 18-frame schedule at an assumed 20 Hz spans 0.9 seconds; that is the full schedule, not the latency of each pose output or the age of every visual constraint. Patch subsets have different timestamps.}
+\end{frame}
+
+% 10: Summarize the shared and modified components explicitly.
+\begin{frame}{Same backbone, different design objectives}
+\sectionlabel{4 / Compare the architectures}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{3.0cm}p{4.7cm}p{4.5cm}@{}}
+\toprule
+& \textbf{Translation scale} & \textbf{Ultra}\\
+\midrule
+Main change & Learn a displacement multiplier & Reduce and distribute work\\
+Learned component & $8\to8\to1$ MLP; 81 parameters & None\\
+Visual budget & 20 target patches; $16\times11$ grid & 9 target patches; $12\times8$ grid\\
+Covariance & Float64 & Float32\\
+Distance proxy & Multiply by learned $s\in[0.5,2]$ & Retain fixed depth-like factor\\
+Main limitation & Correction may generalize poorly & Fewer tracks; slower visual corrections\\
+\bottomrule
+\end{tabular}
+\par\vspace{2mm}
+\textbf{Shared:} IMU prediction, patch tracking, geometric direction estimation,\\
+18-state error-state filter, and camera pose / velocity output.
+\takeaway{Translation scale changes a measurement; ultra changes the budget and timing.}
+\source{Comparison of related source defaults, not a verified reconstruction of every compile flag in the supplied binaries.}
+\note{Avoid presenting these as entirely different end-to-end neural architectures. They are variants of a classical estimator. The neural variant changes only the scalar displacement measurement; ultra changes patch count, numerical precision, schedule and one vision-based bias correction. Target patch counts differ from successful match counts. Both are deployed as WASM reactors.}
+\end{frame}
+
+% 11: Explain why a universal winner cannot be inferred from architecture.
+\begin{frame}{Compare accuracy, compute and robustness together}
+\sectionlabel{4 / Evaluate the tradeoffs}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Accuracy and robustness}
+\small
+\begin{itemize}
+\item Aligned trajectory error
+\item Unaligned position error
+\item Completion rate and failure cases
+\item Weak texture, depth changes and fast turns
+\end{itemize}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Compute and timing}
+\small
+\begin{itemize}
+\item Maximum fuel per frame
+\item Mean fuel per frame
+\item Visual correction cadence
+\item Matched episodes and runtime settings
+\end{itemize}
+\end{block}
+\end{columns}
+\vspace{4mm}
+\small\textbf{Why two error metrics?} Sim(3) alignment adjusts global scale as well as rotation and translation. Lower aligned error can coexist with worse absolute-scale accuracy.
+\takeaway{Architecture suggests tradeoffs; a matched benchmark establishes the result.}
+\source{No new runtime benchmark is included. Existing public\_60s\_comparison.md is explicitly historical.}
+\note{Do not claim that translation scale is always more accurate or ultra is always faster in wall-clock time. Test exact artifact hashes on the same inputs with the same fuel policy and runtime. Maximum fuel matters for hard per-frame limits; mean fuel measures average computational demand. Sim(3) alignment can conceal a global scale error, which is especially relevant when explaining a scale-correction model. No fuel or accuracy values in this presentation are claimed as current measurements of the two artifacts.}
+\end{frame}
+
+% 12: Give the presenter a clear closing explanation.
+\begin{frame}{Two modifications of one visual-inertial estimator}
+\sectionlabel{The explanation to remember}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Translation scale}
+\vspace{2mm}
+\textbf{Improve the distance measurement.}\\[4mm]
+\small Use motion statistics to learn a bounded correction to the visual displacement proxy.\\[4mm]
+The classical estimator remains the backbone.
+\vspace{2mm}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Ultra}
+\vspace{2mm}
+\textbf{Reduce peak work per frame.}\\[4mm]
+\small Use fewer visual observations and stage expensive calculations across multiple frames.\\[4mm]
+IMU prediction continues every frame.
+\vspace{2mm}
+\end{block}
+\end{columns}
+\takeaway{Both estimate camera motion. One adjusts distance; the other adjusts computational cost.}
+\note{Close by repeating the shared estimator before naming the difference: both use inertial prediction, patch tracking and a Kalman filter. Translation scale changes how far the visual measurement says the camera moved. Ultra changes the work performed and its timing. These ideas could be combined in principle, but this presentation does not claim to evaluate such a combination.}
+\end{frame}
+
+\appendix
+\begin{frame}{Appendix: source and artifact evidence}
+\footnotesize
+\textbf{Related implementation sources}
+\begin{itemize}
+\item \texttt{2\_deterministic/solution\_ultra.cpp}
+\item \texttt{3\_deterministic\_hybrid/models/translation\_scale/}\\
+      \texttt{solution.cpp}, \texttt{weights.h}
+\item \texttt{3\_deterministic\_hybrid/common/}\\
+      \texttt{estimator.inc}, \texttt{network.h}
+\item \texttt{3\_deterministic\_hybrid/train.py}
+\item \texttt{solution/runtime/native/viobench\_abi.h}
+\end{itemize}
+\vspace{2mm}
+\textbf{Direct artifact observations}\par
+\texttt{translation\_scale\_normal\_new.wasm}: 60,239 bytes.\\
+\texttt{ultra\_uf2.wasm}: 56,555 bytes. Both expose the VIO ABI and advertise SIMD.
+\par\vspace{3mm}
+\textbf{Attribution limit}\par
+No local build manifest links these exact filenames to all source, weight and compiler settings. Architecture settings above describe their related implementation families.
+\source{Full hashes and export tables: ../vio\_wasm/evidence.json. Diagrams are generated entirely in LaTeX/TikZ.}
+\note{Use this slide for implementation questions. Direct binary observations are separate from source-derived architecture settings. Copies in wasm/ and 2\_deterministic/wasm/ match by hash. Binary symbols are consistent with the described families, including ultra float covariance helpers. A reproducible exact build would record source revision, weight hash, compiler version and command, and output artifact hash together.}
+\end{frame}
+
+\end{document}

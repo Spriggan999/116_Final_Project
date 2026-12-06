@@ -1,0 +1,101 @@
+{
+  "scope": "Binary inspection and related source explanation; no exact rebuild or runtime benchmark.",
+  "artifacts": [
+    {
+      "path": "wasm/translation_scale_normal_new.wasm",
+      "bytes": 60239,
+      "sha256": "80553ee23d4824f37e2877eb6a487503ec049b053b9e3d7b6d5152551f1de5bc",
+      "exports": [
+        {
+          "name": "memory",
+          "kind": 2,
+          "index": 0
+        },
+        {
+          "name": "_initialize",
+          "kind": 0,
+          "index": 1
+        },
+        {
+          "name": "abi_version",
+          "kind": 0,
+          "index": 2
+        },
+        {
+          "name": "alloc",
+          "kind": 0,
+          "index": 3
+        },
+        {
+          "name": "frame_width",
+          "kind": 0,
+          "index": 4
+        },
+        {
+          "name": "init",
+          "kind": 0,
+          "index": 5
+        },
+        {
+          "name": "step",
+          "kind": 0,
+          "index": 7
+        }
+      ],
+      "custom_sections": [
+        "name",
+        "producers",
+        "target_features"
+      ],
+      "duplicate_matches": true
+    },
+    {
+      "path": "wasm/ultra_uf2.wasm",
+      "bytes": 56555,
+      "sha256": "e2b693b55ec5a5c31a51ddafafc9970913fe78e7fb2745851b5773f03f90093a",
+      "exports": [
+        {
+          "name": "memory",
+          "kind": 2,
+          "index": 0
+        },
+        {
+          "name": "_initialize",
+          "kind": 0,
+          "index": 1
+        },
+        {
+          "name": "abi_version",
+          "kind": 0,
+          "index": 2
+        },
+        {
+          "name": "alloc",
+          "kind": 0,
+          "index": 3
+        },
+        {
+          "name": "frame_width",
+          "kind": 0,
+          "index": 4
+        },
+        {
+          "name": "init",
+          "kind": 0,
+          "index": 5
+        },
+        {
+          "name": "step",
+          "kind": 0,
+          "index": 7
+        }
+      ],
+      "custom_sections": [
+        "name",
+        "producers",
+        "target_features"
+      ],
+      "duplicate_matches": true
+    }
+  ]
+}

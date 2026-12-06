@@ -1,0 +1,37 @@
+{
+  "restored_wasm_sha256": {
+    "confidence_lite_new.wasm": "ef0312054c97584b7600704bcf7e16355ef95b24f1478178ec20ddc9707812ce",
+    "translation_scale_normal_new.wasm": "80553ee23d4824f37e2877eb6a487503ec049b053b9e3d7b6d5152551f1de5bc",
+    "ultra_uf2.wasm": "e2b693b55ec5a5c31a51ddafafc9970913fe78e7fb2745851b5773f03f90093a",
+    "v8_new.wasm": "3e1f4edb5b05d7f3a3accf25bc7113586ae282f49c4a7089a440f2418e29afe6",
+    "v8lite_new.wasm": "88da848a5d7a9ed923e3a623d2b9f61d15b3ec0c943d0a49aa3905743f9b2d14"
+  },
+  "builds": {
+    "full": {
+      "2_deterministic.wasm": "3025fc2960b5d61af549338542ce782829c9445f954cb74df3e298fb8bb4d941",
+      "compute_controller.wasm": "b02af50e060a6b524aba9f425d59147f7241df3417dea8e95d70df2cee1113c5",
+      "measurement_confidence.wasm": "d22013d61db80c278ec37ebc30a8907577b90cf716f202082735ee431bdc7c86",
+      "patch_quality.wasm": "cdd9afed7bf010a9a89e537cd32f1a4164b0df8ab9daa55200221cfaf8bb4aba",
+      "patch_tracker.wasm": "82c38a28ad4c3f1ceb05e10888ada4c13952d1bf72f11c0084e8ce9f92e3a78f",
+      "translation_scale.wasm": "e813b0d88c265b85563862691d9d2c5e097993495ae24719dcaf6148d8143ab6"
+    },
+    "lite": {
+      "compute_controller.wasm": "a7cd6720f8628b6229d17afbda65735deac3bcde2fbb0b671e8b0dfc6248b8dc",
+      "measurement_confidence.wasm": "3670366e6c84a2554541cfa0dbfe676e190e147722322633bd7240c9b6747878",
+      "patch_quality.wasm": "4733b0860583525b647ff8a503e458114c1bf92b9505373a331f681bad383a92",
+      "patch_tracker.wasm": "79daa6f3e211ced7ebc600227ab5eeadccb8c1610ae893ff91bae74dc1ea041d",
+      "solution_lite.wasm": "9a89d44f10fb1efa4fd437749d02b3d360e224faed68ed3a8f4564691ef8b091",
+      "translation_scale.wasm": "782b4aca8fbfb3af9749a11507521a019b93836008cc5bc0d5a74db4f3353a33"
+    }
+  },
+  "weight_handling": "Existing weights.h/checkpoint.pt/training.json retained; training hashes preserved; inference adaptation recorded separately.",
+  "accuracy": "Historical public 60s results predate the adaptation. No new full public accuracy/fuel claims.",
+  "checks": [
+    "full and lite canonical snapshot equality",
+    "generation reproducibility",
+    "all 12 WASM builds",
+    "host collector/baseline trajectory parity",
+    "native neural output versus PyTorch",
+    "unchanged training provenance and compatibility tamper rejection"
+  ]
+}

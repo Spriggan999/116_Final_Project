@@ -76,7 +76,11 @@
 #define RANK_FAST 1            // bounded-cost top-K selection of the candidate cells (flattens the ranking frame)
 #endif
 #ifndef SUB_CAP
-#define SUB_CAP 3              // max templates per subset: caps the catch-up after texture failures (fuel spike)
+#if VIO_LITE
+#define SUB_CAP 3
+#else
+#define SUB_CAP 7
+#endif              // max templates per subset: caps the catch-up after texture failures (fuel spike)
 #endif
 #ifndef N_EXTRA
 #define N_EXTRA 8              // extra candidates examined when some fail the texture test

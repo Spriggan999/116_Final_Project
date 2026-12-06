@@ -23,6 +23,7 @@ from viobench.tools.runner.run import EpisodeReport, run_episode, summarize
 from viobench.tools.runner.sandbox import Limits
 from viobench.tools.runner.score import write_estimates
 from prepare import HERE, NAMES, generate
+from baseline_compatibility import model_provenance
 
 BASELINE='2_deterministic'
 MODELS=[BASELINE]+NAMES
@@ -56,9 +57,9 @@ def build(names, directory):
         if name!=BASELINE:
             weights=source.with_name('weights.h');meta=source.with_name('training.json')
             if not weights.exists() or not meta.exists():raise RuntimeError(f'Train {name} before benchmarking')
-            info=json.loads(meta.read_text())
-            if info['base_sha256']!=digest(original) or info['public_episodes_used']:
-                raise RuntimeError(f'Invalid training provenance for {name}')
+            info=model_provenance(HERE,name,original)
+            if 'baseline_adaptation' in info:
+                print(f'{name}: using preserved weights with the updated inference baseline (not retrained)',flush=True)
         path=directory/(name+'.wasm')
         subprocess.run([str(workspace/'build/toolchain/wasi-sdk/bin/clang++'),'-O2','-msimd128',
                         '-fno-exceptions','-I'+str(workspace/'runtime/native'),str(source),
@@ -120,6 +121,10 @@ def main():
     default_out=(Path(tempfile.gettempdir())/f'viobench-{os.getuid()}'/('lite_smoke' if args.smoke_frames else 'lite_benchmark_60s')) if args.profile=='lite' else HERE/('benchmark_smoke' if args.smoke_frames else 'benchmark_60s')
     out=args.out or default_out
     out.mkdir(parents=True,exist_ok=True)
+    if (out/'manifest.json').exists():
+        previous=json.loads((out/'manifest.json').read_text())
+        if previous.get('base_sha256') != digest(HERE/'base/solution.cpp'):
+            raise ValueError('Output contains results from a different baseline; choose a fresh --out directory')
     binaries=build(args.models,out/'build')
     if args.build_only:return
     sources=args.episodes or public
@@ -128,7 +133,7 @@ def main():
         duration='full public 60-second episodes' if not args.smoke_frames else 'SMOKE TEST',
         base_sha256=digest(HERE/'base/solution.cpp'),
         binaries={name:dict(path=str(p),sha256=digest(p)) for name,p in binaries.items()},
-        training={name:json.loads((HERE/'models'/name/'training.json').read_text()) for name in args.models if name!=BASELINE})
+        training={name:model_provenance(HERE,name,BASELINE_FILE) for name in args.models if name!=BASELINE})
     if args.resume:
         if not (out/'manifest.json').exists():raise ValueError('No saved manifest to resume')
         validate_resume(json.loads((out/'manifest.json').read_text()),manifest)

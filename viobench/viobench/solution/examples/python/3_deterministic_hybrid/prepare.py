@@ -16,11 +16,13 @@ def generate():
 namespace {
 int hybrid_budget=20, hybrid_iterations=3;
 float hybrid_previous[8]={0};
+double t_clone=0;
 #if HYBRID_COLLECT
 float patch_records[20][138]; int patch_record_count=0;
 double window_record[18]; bool window_ready=false;
 #endif
 ''')
+    edit('void kf_clone() {\n    p_kf = p_w;', 'void kf_clone() {\n    t_clone=last_t;\n    p_kf = p_w;')
     edit('    int sub;                        // template subset (cut / tracked on frame offset sub)', '''    float quality_features[6];
     int sub;                        // template subset (cut / tracked on frame offset sub)''')
     edit('// cut templates for subset `si` from the current frame at the next ranked cells, until `want` more are accepted', '''inline void quality_features(int x,int y,float score,float* f) {
@@ -115,7 +117,7 @@ bool track(const Patch& p,double& px,double& py) {
     window_record[16]=nt;window_record[17]=kept;window_ready=true;
 #endif
 ''' + anchor)
-    edit('    if (ADAPT_R) Rn *= lam_dir;', '    Rn *= dir_noise_factor;\n    if (ADAPT_R) Rn *= lam_dir;')
+    edit('    double Rn = sig_dir * sig_dir * (dn * dn + D_FLOOR * D_FLOOR);', '    double Rn = sig_dir * sig_dir * (dn * dn + D_FLOOR * D_FLOOR)*dir_noise_factor;')
     edit('    double sd = PAR_SPEED_REL * dmeas + 0.01;', '    dmeas *= scale_factor;\n    double sd = (PAR_SPEED_REL * dmeas + 0.01)*std::sqrt(disp_noise_factor);')
     # Selector replaces top-K ranking scores, preserving raw texture thresholds.
     edit('        float v = score_cell(cx_[k], cy_[k]);', '        float v = score_cell(cx_[k], cy_[k]); cscore[k]=v;')
@@ -127,19 +129,29 @@ bool track(const Patch& p,double& px,double& py) {
         cscore[k]*=bounded(0.5f+out[0]*0.2f,0.1f,1.0f);
     }
 #endif
+#if HYBRID_MODE == 1 && !defined(__wasm_simd128__)
+    nk=0;
+    for(int k=0;k<NCAND;k++) {
+        float value=cscore[k];
+        if(nk==KTOP && value<=topv[KTOP-1])continue;
+        int pos=nk<KTOP?nk++:KTOP-1;
+        while(pos>0 && topv[pos-1]<value) {topv[pos]=topv[pos-1];top[pos]=top[pos-1];pos--;}
+        topv[pos]=value;top[pos]=k;
+    }
+#endif
     select_top();
 #if HYBRID_MODE == 1
     std::memcpy(cscore,saved,sizeof saved);
 #endif
     {   // texture threshold''')
-    edit('    rank_slice(0, NCAND / RANK_SPLIT);', '''#if HYBRID_MODE == 4
+    edit('    rank_slice(0, NCAND);', '''#if HYBRID_MODE == 4
     float action[3];neural_mlp(hybrid_previous,action);
     int best=0;for(int j=1;j<3;j++)if(action[j]>action[best])best=j;
     hybrid_budget=best==0?8:(best==1?14:20);hybrid_iterations=best+1;
     // Insufficient tracks or fast rotation always triggers the full budget.
     if(hybrid_previous[2]<0.4f || norm(omega_b)>0.6) { hybrid_budget=20;hybrid_iterations=3; }
 #endif
-    rank_slice(0, NCAND / RANK_SPLIT);''')
+    rank_slice(0, NCAND);''')
     edit('        int want = (N_TRACK - n_patches + (SPLIT - si) - 1) / (SPLIT - si);', '''        int target_patches=N_TRACK;
 #if HYBRID_MODE == 4
         target_patches=hybrid_budget;
@@ -154,7 +166,7 @@ bool track(const Patch& p,double& px,double& py) {
 #if HYBRID_COLLECT
     // The host collector reuses a library; each WASM sandbox starts fresh.
     acc_T=0;acc_n=0;acc_R=Mat3{{0}};acc_f={0,0,0};
-    prop_debt=0;prop_ahead_next=false;inject_pending=false;bw={0,0,0};
+    prop_debt=0;prop_ahead_next=false;inject_pending=false;t_clone=0;
 #endif
     for(int j=0;j<8;j++)hybrid_previous[j]=0;''')
     # Collection exports exist only in host builds, never benchmark modules.

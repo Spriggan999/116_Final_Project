@@ -1,0 +1,1772 @@
+[
+  {
+    "rank": 1,
+    "key": "sim-ProcTHOR-Train-192-0017",
+    "score_m_s2": 0.11185329725162949,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261132,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.2873473167419434,
+          -2.8239259719848633,
+          1.1724488735198975
+        ],
+        "scene_yaw": [
+          0.15889349579811096,
+          -0.9872957468032837
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 2,
+    "key": "sim-ProcTHOR-Train-192-0022",
+    "score_m_s2": 0.11730792709908877,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261137,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.5282423496246338,
+          -2.6562962532043457,
+          0.9555612802505493
+        ],
+        "scene_yaw": [
+          0.08948993682861328,
+          -0.9959877133369446
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 3,
+    "key": "sim-ProcTHOR-Train-192-0013",
+    "score_m_s2": 0.12095131263403766,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261128,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.9077948331832886,
+          -3.8297035694122314,
+          1.0056122541427612
+        ],
+        "scene_yaw": [
+          0.14011849462985992,
+          0.9901347160339355
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 4,
+    "key": "sim-ProcTHOR-Train-192-0027",
+    "score_m_s2": 0.1259698477745971,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261142,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.8445360660552979,
+          -3.3826911449432373,
+          1.406020164489746
+        ],
+        "scene_yaw": [
+          0.6964001655578613,
+          -0.7176536321640015
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 5,
+    "key": "sim-ProcTHOR-Train-192-0004",
+    "score_m_s2": 0.12620769222490855,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261119,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.9815967082977295,
+          -4.723728179931641,
+          1.1835713386535645
+        ],
+        "scene_yaw": [
+          0.4082803726196289,
+          0.9128565788269043
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 6,
+    "key": "sim-ProcTHOR-Train-192-0024",
+    "score_m_s2": 0.1279094524418132,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261139,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.6336736679077148,
+          -4.444345474243164,
+          1.4004589319229126
+        ],
+        "scene_yaw": [
+          -0.40731313824653625,
+          0.9132885932922363
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 7,
+    "key": "sim-ProcTHOR-Train-192-0025",
+    "score_m_s2": 0.12813439387674316,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261140,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.4649837017059326,
+          -3.773827075958252,
+          1.2892345190048218
+        ],
+        "scene_yaw": [
+          -0.1792295277118683,
+          -0.9838072657585144
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 8,
+    "key": "sim-ProcTHOR-Train-192-0005",
+    "score_m_s2": 0.13034960765472692,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261120,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.4438974857330322,
+          -4.66785192489624,
+          1.2002549171447754
+        ],
+        "scene_yaw": [
+          -0.39922454953193665,
+          -0.9168531894683838
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 9,
+    "key": "sim-ProcTHOR-Train-192-0008",
+    "score_m_s2": 0.13400736641057082,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261123,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.4755268096923828,
+          -4.220839500427246,
+          1.6006628274917603
+        ],
+        "scene_yaw": [
+          -0.9546825885772705,
+          -0.2976257801055908
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 10,
+    "key": "sim-ProcTHOR-Train-192-0000",
+    "score_m_s2": 0.13585048088466556,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261115,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.4438974857330322,
+          -4.66785192489624,
+          1.2002549171447754
+        ],
+        "scene_yaw": [
+          -0.023579124361276627,
+          0.9997219443321228
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 11,
+    "key": "sim-ProcTHOR-Train-192-0028",
+    "score_m_s2": 0.1364953126796189,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261143,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.4755268096923828,
+          -4.220839500427246,
+          1.6006628274917603
+        ],
+        "scene_yaw": [
+          0.07058071345090866,
+          -0.9975060820579529
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 12,
+    "key": "sim-ProcTHOR-Train-192-0011",
+    "score_m_s2": 0.13931955220854203,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261126,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.3595523834228516,
+          -2.4327900409698486,
+          1.5116833448410034
+        ],
+        "scene_yaw": [
+          -0.2748754918575287,
+          -0.9614798426628113
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 13,
+    "key": "sim-ProcTHOR-Train-192-0021",
+    "score_m_s2": 0.14151342724840177,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261136,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.0764846801757812,
+          -4.8354811668396,
+          1.2836732864379883
+        ],
+        "scene_yaw": [
+          0.4991149604320526,
+          0.8665357828140259
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 14,
+    "key": "sim-ProcTHOR-Train-192-0007",
+    "score_m_s2": 0.15089766815366507,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261122,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.0643450021743774,
+          -4.332592487335205,
+          1.0334182977676392
+        ],
+        "scene_yaw": [
+          -0.6297271251678467,
+          0.7768164277076721
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 15,
+    "key": "sim-ProcTHOR-Train-192-0029",
+    "score_m_s2": 0.151011559664007,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261144,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.5915011167526245,
+          -3.1033084392547607,
+          1.6229077577590942
+        ],
+        "scene_yaw": [
+          0.14281031489372253,
+          -0.9897500872612
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 16,
+    "key": "sim-ProcTHOR-Train-192-0023",
+    "score_m_s2": 0.15127158321190706,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261138,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.1819159984588623,
+          -2.376913547515869,
+          1.127959132194519
+        ],
+        "scene_yaw": [
+          0.35773766040802,
+          -0.9338221549987793
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 17,
+    "key": "sim-ProcTHOR-Train-192-0010",
+    "score_m_s2": 0.15406782812169575,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261125,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.2873473167419434,
+          -2.8239259719848633,
+          1.1724488735198975
+        ],
+        "scene_yaw": [
+          0.22083324193954468,
+          -0.9753115773200989
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 18,
+    "key": "sim-ProcTHOR-Train-192-0003",
+    "score_m_s2": 0.1545888186659861,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261118,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.8129067420959473,
+          -2.7121729850769043,
+          1.0723469257354736
+        ],
+        "scene_yaw": [
+          -0.5776039958000183,
+          -0.816317081451416
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 19,
+    "key": "sim-ProcTHOR-Train-192-0015",
+    "score_m_s2": 0.15735565011944153,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261130,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.2873473167419434,
+          -2.8239259719848633,
+          1.1724488735198975
+        ],
+        "scene_yaw": [
+          0.8695855140686035,
+          -0.4937823414802551
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 20,
+    "key": "sim-ProcTHOR-Train-192-0001",
+    "score_m_s2": 0.15957431067407968,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261116,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.2030022144317627,
+          -4.1649627685546875,
+          1.6173465251922607
+        ],
+        "scene_yaw": [
+          0.6910291314125061,
+          0.7228268980979919
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 21,
+    "key": "sim-ProcTHOR-Train-192-0012",
+    "score_m_s2": 0.15957542264037772,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261127,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.0975711345672607,
+          -2.600419521331787,
+          1.2391835451126099
+        ],
+        "scene_yaw": [
+          -0.017346031963825226,
+          -0.9998495578765869
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 22,
+    "key": "sim-ProcTHOR-Train-192-0009",
+    "score_m_s2": 0.16080752680017057,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261124,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.5915011167526245,
+          -3.1033084392547607,
+          1.6229077577590942
+        ],
+        "scene_yaw": [
+          0.16828139126300812,
+          -0.98573899269104
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 23,
+    "key": "sim-ProcTHOR-Train-192-0020",
+    "score_m_s2": 0.16256343833177864,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261135,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.6214497089385986,
+          -3.28655743598938,
+          0.7578412294387817
+        ],
+        "scene_yaw": [
+          -0.8212528824806213,
+          0.5705643892288208
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 24,
+    "key": "sim-ProcTHOR-Train-192-0002",
+    "score_m_s2": 0.16582921380722038,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261117,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -2.2030022144317627,
+          -4.1649627685546875,
+          1.6173465251922607
+        ],
+        "scene_yaw": [
+          0.9982706904411316,
+          0.058784641325473785
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 25,
+    "key": "sim-ProcTHOR-Train-192-0006",
+    "score_m_s2": 0.1672769796138942,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261121,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.5915011167526245,
+          -3.1033084392547607,
+          1.6229077577590942
+        ],
+        "scene_yaw": [
+          -0.31179147958755493,
+          -0.9501505494117737
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 26,
+    "key": "sim-ProcTHOR-Train-192-0016",
+    "score_m_s2": 0.17158800744459776,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261131,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.8234498500823975,
+          -4.500222206115723,
+          1.116836667060852
+        ],
+        "scene_yaw": [
+          -0.018865225836634636,
+          0.9998220205307007
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 27,
+    "key": "sim-ProcTHOR-Train-192-0026",
+    "score_m_s2": 0.17527125911777314,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261141,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.6214497089385986,
+          -3.28655743598938,
+          0.7578412294387817
+        ],
+        "scene_yaw": [
+          0.30573225021362305,
+          -0.9521175026893616
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 28,
+    "key": "sim-ProcTHOR-Train-192-0014",
+    "score_m_s2": 0.18513979085668425,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261129,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.3595523834228516,
+          -2.4327900409698486,
+          1.5116833448410034
+        ],
+        "scene_yaw": [
+          0.09835630655288696,
+          -0.9951512813568115
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 29,
+    "key": "sim-ProcTHOR-Train-192-0018",
+    "score_m_s2": 0.18609242900739695,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261133,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.5915011167526245,
+          -3.1033084392547607,
+          1.6229077577590942
+        ],
+        "scene_yaw": [
+          0.10425432026386261,
+          -0.9945506453514099
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  },
+  {
+    "rank": 30,
+    "key": "sim-ProcTHOR-Train-192-0019",
+    "score_m_s2": 0.19846424684818811,
+    "meta": {
+      "source": "hyperdrone",
+      "scene": "ProcTHOR-Train-192",
+      "seed": 20261134,
+      "instance": 0,
+      "sub_frames": 1,
+      "spawn": {
+        "drone": [
+          0
+        ],
+        "poses": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "scene": "542d5bd2e2869de91ce607fda350636db5d83436",
+        "scene_translation": [
+          -1.0010862350463867,
+          -5.226617336273193,
+          1.433826208114624
+        ],
+        "scene_yaw": [
+          -0.3072459399700165,
+          0.951630175113678
+        ],
+        "shutter_fraction": 1.0
+      },
+      "hyperdrone": {
+        "hyperdrone": "0.1.10",
+        "hyperlux": "0.1.10"
+      },
+      "sim": {
+        "width": 640,
+        "height": 480,
+        "instances": 1,
+        "frame_rate_hz": 20.0,
+        "duration_seconds": 6,
+        "waypoints": null,
+        "fov_range": 15.0,
+        "hold_seconds": 1.0,
+        "spool": null,
+        "fov": 120.0
+      },
+      "regularized": {
+        "filled_frames": 0,
+        "resampled_imu_windows": 1
+      }
+    }
+  }
+]

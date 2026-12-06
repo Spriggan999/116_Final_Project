@@ -109,7 +109,7 @@ static bool map_project(const Frame& F, const double* pw, double& px, double& py
 static int map_visible_count(const Frame& F) {
     int c = 0;
     for (int i = 0; i < MAP_N; i++) {
-        if (!mp[i].used) continue; double x, y, z;
+        if (!mp[i].used) continue; double x, y, z; FC(fc_mvis);
         if (map_project(F, mp[i].p, x, y, z) && inside((float)x, (float)y, 2 * PR + 4)) c++;
     }
     return c;
@@ -141,7 +141,7 @@ static void map_create_at(const Frame& N) {
     static float qx[MAP && MAP_N > 0 ? MAP_N : 1], qy[MAP && MAP_N > 0 ? MAP_N : 1]; static bool qok[MAP && MAP_N > 0 ? MAP_N : 1];
     {   M3 Rwc; double pc[3]; cam_of(N, Rwc, pc);
         for (int i = 0; i < MAP_N; i++) {
-            qok[i] = false; if (!mp[i].used) continue;
+            qok[i] = false; if (!mp[i].used) continue; FC(fc_mvis);
             double d[3] = {mp[i].p[0] - pc[0], mp[i].p[1] - pc[1], mp[i].p[2] - pc[2]}, q[3]; mtv(Rwc, d, q);
             if (q[2] < MAP_ZMIN * 0.5) continue;
             qok[i] = true; qx[i] = (float)(fx * q[0] / q[2] + cx); qy[i] = (float)(fy * q[1] / q[2] + cy);
@@ -149,7 +149,7 @@ static void map_create_at(const Frame& N) {
     }
     int made = 0;
     for (int c = 0; c < n_map_cand && made < MAP_CREATE_MAX; c++) {
-        const Feat& f = feats[map_cand[c].live]; if (!f.active) continue;
+        const Feat& f = feats[map_cand[c].live]; if (!f.active) continue; FC(fc_mcand);
         double x, y, z; if (!map_project(N, map_cand[c].p, x, y, z) || z < MAP_ZMIN || z > MAP_ZMAX) continue;
         if (std::fabs(x - f.x) + std::fabs(y - f.y) > 3.0) continue;   // the point must project onto its own track
         bool dup = false;
@@ -194,6 +194,7 @@ static void map_search() {
     for (int kk = 0; kk < MAP_N && tries < MAP_PF && N.mo_n < MAP_OBS_MAX; kk++) {
         const int i = (map_rr + kk) % MAP_N; MapPt& m = mp[i];
         if (!m.used || tnow - m.t_made < MAP_MIN_AGE || frame_no - m.last_try < MAP_RETRY) continue;
+        FC(fc_mscan);
         double x, y, z; if (!map_project(N, m.p, x, y, z)) continue;
         if (!inside((float)x, (float)y, (float)(2 * PR + 4 + MAP_R))) continue;
         M3 Rwc; double pc[3]; cam_of(N, Rwc, pc);
@@ -263,7 +264,7 @@ static void map_check() {
     for (int k = 0; k < nfr; k++) {
         Frame& F = fr[k]; int n = 0;
         for (int o = 0; o < F.mo_n; o++) {
-            MapPt& m = mp[F.mo_id[o]];
+            MapPt& m = mp[F.mo_id[o]]; FC(fc_mchk);
             double x, y, z; bool ok = m.used && map_project(F, m.p, x, y, z);
             if (ok) { const double ex = x - (fx * F.mo_u[o] + cx), ey = y - (fy * F.mo_v[o] + cy); ok = ex * ex + ey * ey < MAP_OUT * MAP_OUT; }
             if (ok) { F.mo_id[n] = F.mo_id[o]; F.mo_u[n] = F.mo_u[o]; F.mo_v[n] = F.mo_v[o]; n++; }

@@ -130,3 +130,55 @@ Add `-DLEARN_LOG=1` for `host_log`; with no `LEARN` flags you get `host_base`.
 
 The copy also fixes the host (non-wasm) build. The scalar path of `rank_slice` did not fill the score array that
 `select_top` reads, so host builds of v9 tracked nothing. The wasm path is unchanged.
+
+## Worst-frame fuel switches
+
+All default to 0 (unchanged outputs and fuel). Exact (same outputs, fewer instructions): `SELECT_SIMD`, `SCORE_LANES`,
+`LK_LAZY`, `ROW_FAST`, `MIRROR_SIMD`, `REKEY_CROP` (needs `LK_LAZY`). Schedule (changes outputs slightly):
+`INIT_DEFER` (the start frame only ranks; cuts on the next frame), `RANK_PRE` / `RANK_PRE4` (part of the grid ranked
+two / one frames before the top-up frame). `PROF_MARK=1` imports `prof.mark(id)` to measure fuel per code section.
+
+`../wasm/learned_lin_s3_lf.wasm` (from this folder; worst frame about 60k instead of 88k on local flights):
+
+```bash
+../../../../build/toolchain/wasi-sdk/bin/clang++ -std=c++17 -O2 -msimd128 -fno-exceptions -I../../../../runtime/native \
+  $(bash tools/flags.sh) -DSD_ADAPT=5 -DSELECT_SIMD=1 -DSCORE_LANES=1 -DLK_LAZY=1 -DROW_FAST=1 -DMIRROR_SIMD=1 \
+  -DREKEY_CROP=1 -DINIT_DEFER=1 -DRANK_PRE=48 lin/solution.cpp -mexec-model=reactor -Wl,--initial-memory=67108864 \
+  -Wl,--strip-debug -o ../wasm/learned_lin_s3_lf.wasm
+```
+
+## Robustness switches
+
+All off by default (outputs unchanged). Found with stress replays: the estimator never diverged on simulator flights
+(2x speed, start 10 s into a flight, half field of view, 30 s without images, extra gyro bias), but it assumes the
+simulator's IMU axes (thrust along +z, level at the start). An IMU mounted differently (z down, x up, tilted) made it
+diverge to ~850 m (the velocity runs into the 50 m/s restart limit again and again); so did the EuRoC machine-hall flights.
+
+- `IMU_ALIGN=deg`: if the first frame's mean specific force is more than `deg` from IMU +z, the IMU is re-expressed in a
+  virtual body frame whose +z is that direction: exactly onto a signed axis when within `IMU_SNAP` (10) degrees of one,
+  else the shortest rotation. Use 40: realistic IMUs with accelerometer biases of up to 3 m/s² sideways read up to ~20°,
+  and aligning those (10° threshold) cost up to 40 m on one flight (the thrust-only model ignores sideways bias anyway).
+- `VP_CAP=m/s`: the velocity prior's speed-relative sigma stops growing at this speed, and above it the prior skips the
+  chi-square gate. Without it a runaway velocity (speed row rejected by the gate) only meets a prior of sigma 1 + 0.5 |v|.
+- `V_RESET` (50 m/s): restart speed; `SD_LO`: lower limit of the `SD_ADAPT` depth (default `SPEED_DEPTH`, grow-only).
+
+`../wasm/learned_lin_s3_rb.wasm` = `learned_lin_s3_lf` flags + `-DIMU_ALIGN=40 -DVP_CAP=5`. Identical outputs on all
+simulator test flights; EuRoC 846 → 4.9 m (max 860 → 7.1), EuRoC in simulator axes 33.6 → 4.9 m (max 237 → 7.3);
+worst frame +0.2k fuel (about 59.8k).
+
+## Metric scale from the IMU (`SCALE_IMU`)
+
+All off by default (outputs and fuel unchanged). The speed row assumed a typical scene depth (`SPEED_DEPTH`, `SD_ADAPT`),
+which is about half the true depth in large open scenes. With `SCALE_IMU=1` the depth comes from the IMU instead:
+an IMU-only dead reckoning (filter attitude and thrust bias, never corrected by vision) gives each window's mean velocity
+up to a slowly drifting offset, vision gives the same velocity at unit depth, and the depth is the regression of the
+vision velocity changes on the IMU velocity changes over window pairs (`SI_TAU` memory, `SI_W0` prior toward
+`SPEED_DEPTH`, pairs with IMU changes below `SI_DIMIN` or opposite directions (`SI_COS`) skipped, both series high-passed
+with `SI_HP` so a constant acceleration error cancels). `SI_BIG_LO` / `SI_BIG_HI` blend in large-scene settings
+(`SI_SPD_BIG`: speed-row sigma, `SI_VP_BIG`: velocity-prior sigma factor) as the estimated depth grows.
+Diagnostics: `ACC_LOG=1` (per-window log on stderr), `OUT_SCALE` (output-only rescaling, not used).
+
+`../wasm/learned_lin_s3_acc.wasm` = `learned_lin_s3_rb` flags + `-DSCALE_IMU=1 -DSI_W0=1.0 -DSI_BIG_LO=5.5 -DSI_BIG_HI=8.0
+-DSI_SPD_BIG=0.3 -DSI_COS=0.7`. Worst frame about 60k (+0.7k for the dead reckoning). Host evaluation, 104 flights of the
+large-scene sets (rooms, warehouses, forests): mean 3.39 → 3.21 m (better on 63/104); rooms unchanged; the gain is mostly
+in warehouses where the old depth assumption was furthest off.

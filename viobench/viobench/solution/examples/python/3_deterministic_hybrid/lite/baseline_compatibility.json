@@ -1,0 +1,50 @@
+{
+  "profile": "lite",
+  "canonical_source": "2_deterministic/solution_lite.cpp",
+  "trained_snapshot": "base/previous_solution.cpp",
+  "trained_snapshot_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+  "inference_base_sha256": "330a33e770a48340b4dbb801dcfc9787895d2bdf8fb1d5a521170cba5b97c855",
+  "models": {
+    "patch_quality": {
+      "trained_base_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+      "weights_sha256": "1f8ed94018d46f0db4ccdccdb2c871d9d9d4985d55eaba0fa228472289ba5304",
+      "training_metadata_sha256": "eb1092cbbafe75f98e7b372140c19c3c688d3a0e2e09633b869400b30d7baf16",
+      "method": "unchanged weights; matching network dimensions, normalization and hook feature units",
+      "retrained": false,
+      "accuracy_on_new_baseline": "not established"
+    },
+    "patch_tracker": {
+      "trained_base_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+      "weights_sha256": "00ac42675ce9dfa0f292a53856ea5271989db55bcb7aea9401dc6b54e2582975",
+      "training_metadata_sha256": "eb0ae560ad782335917bfed07006c7b822d94ebbe2a6ac50d76574d3fb062fb4",
+      "method": "unchanged weights; matching network dimensions, normalization and hook feature units",
+      "retrained": false,
+      "accuracy_on_new_baseline": "not established"
+    },
+    "measurement_confidence": {
+      "trained_base_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+      "weights_sha256": "b45cd3cc2f3c010aa134d3faac07d551a7f2e63832d9cd2629a5e879376b1c9e",
+      "training_metadata_sha256": "119be760bf105220e636b12ccfa1ae4aef862e135ecb1fe6132b87da45d26350",
+      "method": "unchanged weights; matching network dimensions, normalization and hook feature units",
+      "retrained": false,
+      "accuracy_on_new_baseline": "not established"
+    },
+    "compute_controller": {
+      "trained_base_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+      "weights_sha256": "95e430b8fb28ebecf871b32f731716d322f5cb21d7af2f8d997156c21072eb85",
+      "training_metadata_sha256": "9096f346cb2b748020e84ee365d5417bc4be8b71dcd8f87ccbbe8e6a69f72934",
+      "method": "unchanged weights; matching network dimensions, normalization and hook feature units",
+      "retrained": false,
+      "accuracy_on_new_baseline": "not established"
+    },
+    "translation_scale": {
+      "trained_base_sha256": "613bfa774174ebec680ac8694a17c1facd785c4d5e03bf8e4e752e05502cc86f",
+      "weights_sha256": "760997b8dcffaaf9608b2b11503b919aa7d68956c94d0a72ba39df237ad11a32",
+      "training_metadata_sha256": "a5ab689ff31f0cc3903cb705b12bee3712bd24457c3f0e3f5d2f3960acdc4aea",
+      "method": "unchanged weights; matching network dimensions, normalization and hook feature units",
+      "retrained": false,
+      "accuracy_on_new_baseline": "not established"
+    }
+  },
+  "historical_reports": "Predate this adaptation; use a fresh benchmark output directory"
+}

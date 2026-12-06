@@ -1,0 +1,902 @@
+fast: 172 dev flights, 0 logged evaluations
+  [fast #0 ref] 213d26a5e008: 172 flights in 14 s
+#  0 ref     J -0.8148 (dJ +0.0000)  W 0.596  f 1.052 f 0.526 f 0.793 r 0.405 r 0.608 r 0.262 w 1.196 w 0.422 w 0.612  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #1 noise] b4d61281ac39: 172 flights in 15 s
+#  1 noise   J -0.8273 (dJ -0.0124)  W 0.604  f 1.039 f 0.528 f 0.793 r 0.393 r 0.668 r 0.241 w 1.237 w 0.434 w 0.612  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #2 noise] 8613e2985a18: 172 flights in 16 s
+#  2 noise   J -0.8320 (dJ -0.0172)  W 0.587  f 1.052 f 0.526 f 0.793 r 0.394 r 0.574 r 0.238 w 1.230 w 0.420 w 0.609  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #3 noise] a81e982a9ea8: 172 flights in 16 s
+#  3 noise   J -0.8148 (dJ +0.0000)  W 0.596  f 1.052 f 0.526 f 0.793 r 0.405 r 0.608 r 0.262 w 1.196 w 0.422 w 0.612  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #4 noise] f6f6b59bc6ee: 172 flights in 19 s
+#  4 noise   J -0.8226 (dJ -0.0078)  W 0.594  f 1.051 f 0.526 f 0.793 r 0.401 r 0.607 r 0.251 w 1.202 w 0.426 w 0.612  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #5 noise] d44e77c125ff: 172 flights in 19 s
+#  5 noise   J -0.8282 (dJ -0.0133)  W 0.586  f 1.052 f 0.542 f 0.793 r 0.405 r 0.536 r 0.262 w 1.217 w 0.413 w 0.609  SIG_PX=0.7 HUBER=1 OUT_PX=1.5 SIG_ACC=0.28 SIG_GYR=0.07 BIAS_FLOOR_G=0.002 BIAS_FLOOR_A=0.01 DPF_SIG=2 DPF_ADAPT=10 VP_K=1.2
+  [fast #6 init] f8290b9b6cb2: 172 flights in 17 s
+#  6 init    J -0.6101 (dJ +0.2048)  W 0.762  f 1.413 f 0.658 f 0.834 r 0.699 r 0.704 r 0.319 w 1.478 w 0.652 w 0.667  SIG_PX=0.679 HUBER=1.55 OUT_PX=2.46 SIG_ACC=0.368 SIG_GYR=0.0595 BIAS_FLOOR_G=0.00062 BIAS_FLOOR_A=0.0152 DPF_SIG=2.74 DPF_ADAPT=7.61 VP_K=1.93
+  [fast #7 init] b20ab7c192dd: 172 flights in 16 s
+#  7 init    J -0.6953 (dJ +0.1195)  W 0.720  f 1.372 f 0.577 f 1.230 r 0.360 r 0.917 r 0.263 w 1.037 w 0.567 w 0.782  SIG_PX=0.607 HUBER=0.46 OUT_PX=1.06 SIG_ACC=0.186 SIG_GYR=0.0723 BIAS_FLOOR_G=0.00262 BIAS_FLOOR_A=0.00269 DPF_SIG=1.75 DPF_ADAPT=2.37 VP_K=0.727
+  [fast #8 init] 77c352b5ef4b: 172 flights in 17 s
+#  8 init    J -0.3296 (dJ +0.4852)  W 0.982  f 2.266 f 0.854 f 1.052 r 0.786 r 0.700 r 0.459 w 1.636 w 0.889 w 1.203  SIG_PX=0.369 HUBER=1.69 OUT_PX=1.66 SIG_ACC=0.58 SIG_GYR=0.136 BIAS_FLOOR_G=0.00485 BIAS_FLOOR_A=0.0379 DPF_SIG=1.27 DPF_ADAPT=6.33 VP_K=0.571
+  [fast #9 init] 2347850a6c85: 172 flights in 22 s
+#  9 init    J -0.5947 (dJ +0.2202)  W 1.001  f 1.600 f 0.592 f 1.027 r 0.416 r 2.172 r 0.274 w 1.666 w 0.561 w 0.838  SIG_PX=0.975 HUBER=0.839 OUT_PX=1.55 SIG_ACC=0.132 SIG_GYR=0.0319 BIAS_FLOOR_G=0.00133 BIAS_FLOOR_A=0.00671 DPF_SIG=2.45 DPF_ADAPT=18.7 VP_K=1.03
+  [fast #10 init] 7e95ed5dce11: 172 flights in 27 s
+# 10 init    J -0.3024 (dJ +0.5125)  W 1.354  f 1.815 f 0.626 f 1.618 r 1.133 r 2.601 r 0.381 w 2.244 w 0.722 w 0.990  SIG_PX=0.878 HUBER=2.01 OUT_PX=1.14 SIG_ACC=0.148 SIG_GYR=0.041 BIAS_FLOOR_G=0.000952 BIAS_FLOOR_A=0.0243 DPF_SIG=1.38 DPF_ADAPT=4.64 VP_K=0.886
+  [fast #11 init] 484af0b90c02: 172 flights in 17 s
+# 11 init    J -0.6649 (dJ +0.1499)  W 0.814  f 1.617 f 0.592 f 0.798 r 0.731 r 1.096 r 0.260 w 1.301 w 0.567 w 0.726  SIG_PX=0.408 HUBER=0.706 OUT_PX=2.11 SIG_ACC=0.46 SIG_GYR=0.107 BIAS_FLOOR_G=0.00338 BIAS_FLOOR_A=0.00858 DPF_SIG=2.1 DPF_ADAPT=13.8 VP_K=1.58
+  [fast #12 init] 0449b537f867: 172 flights in 16 s
+# 12 init    J -0.6307 (dJ +0.1841)  W 0.795  f 1.030 f 0.629 f 0.520 r 0.698 r 1.385 r 0.396 w 0.973 w 0.598 w 0.837  SIG_PX=0.506 HUBER=1.17 OUT_PX=1.35 SIG_ACC=0.232 SIG_GYR=0.0855 BIAS_FLOOR_G=0.00743 BIAS_FLOOR_A=0.0114 DPF_SIG=3.15 DPF_ADAPT=10.3 VP_K=1.26
+  [fast #13 init] 5cea7a907089: 172 flights in 17 s
+# 13 init    J -0.7364 (dJ +0.0784)  W 0.722  f 1.364 f 0.617 f 1.167 r 0.405 r 0.668 r 0.239 w 1.369 w 0.553 w 0.969  SIG_PX=0.818 HUBER=0.612 OUT_PX=1.82 SIG_ACC=0.322 SIG_GYR=0.05 BIAS_FLOOR_G=0.00172 BIAS_FLOOR_A=0.00404 DPF_SIG=1.59 DPF_ADAPT=3.23 VP_K=0.467
+  [fast #14 init] 861477c756c6: 172 flights in 16 s
+# 14 init    J -0.6374 (dJ +0.1774)  W 0.804  f 1.688 f 0.567 f 1.428 r 0.500 r 0.583 r 0.361 w 1.309 w 0.550 w 1.215  SIG_PX=0.748 HUBER=1.88 OUT_PX=1.31 SIG_ACC=0.42 SIG_GYR=0.0837 BIAS_FLOOR_G=0.00118 BIAS_FLOOR_A=0.0214 DPF_SIG=1.52 DPF_ADAPT=4.04 VP_K=1.14
+  [fast #15 init] 00316e48c767: 172 flights in 17 s
+# 15 init    J -0.8219 (dJ -0.0071)  W 0.618  f 1.089 f 0.598 f 0.582 r 0.458 r 0.772 r 0.264 w 0.971 w 0.432 w 0.754  SIG_PX=0.48 HUBER=0.934 OUT_PX=1.94 SIG_ACC=0.166 SIG_GYR=0.0636 BIAS_FLOOR_G=0.00419 BIAS_FLOOR_A=0.00757 DPF_SIG=2.04 DPF_ADAPT=15.8 VP_K=0.514
+  [fast #16 init] 753ee08fdfc4: 172 flights in 17 s
+# 16 init    J -0.6583 (dJ +0.1565)  W 0.740  f 1.497 f 0.598 f 0.563 r 0.666 r 0.757 r 0.317 w 1.473 w 0.751 w 0.514  SIG_PX=0.446 HUBER=1.37 OUT_PX=1.23 SIG_ACC=0.297 SIG_GYR=0.034 BIAS_FLOOR_G=0.00231 BIAS_FLOOR_A=0.0135 DPF_SIG=2.91 DPF_ADAPT=11.9 VP_K=0.645
+  [fast #17 init] 1df7e6ebcaff: 172 flights in 18 s
+# 17 init    J -0.7049 (dJ +0.1099)  W 0.886  f 1.346 f 0.476 f 1.178 r 0.668 r 1.635 r 0.256 w 1.124 w 0.599 w 0.791  SIG_PX=0.926 HUBER=0.407 OUT_PX=2.1 SIG_ACC=0.262 SIG_GYR=0.157 BIAS_FLOOR_G=0.000534 BIAS_FLOOR_A=0.00478 DPF_SIG=1.65 DPF_ADAPT=2.82 VP_K=2.17
+  [fast #18 init] ac939411cca9: 172 flights in 17 s
+# 18 init    J -0.6882 (dJ +0.1266)  W 0.668  f 1.169 f 0.647 f 0.898 r 0.463 r 0.616 r 0.284 w 1.056 w 0.612 w 0.905  SIG_PX=1.03 HUBER=1.03 OUT_PX=1.69 SIG_ACC=0.205 SIG_GYR=0.126 BIAS_FLOOR_G=0.00154 BIAS_FLOOR_A=0.017 DPF_SIG=2.63 DPF_ADAPT=8.78 VP_K=0.421
+  [fast #19 init] e0e18031751b: 172 flights in 28 s
+# 19 init    J -0.5808 (dJ +0.2340)  W 1.143  f 1.517 f 1.943 f 0.790 r 0.783 r 2.288 r 0.386 w 1.316 w 0.491 w 0.740  SIG_PX=0.403 HUBER=0.542 OUT_PX=1.44 SIG_ACC=0.33 SIG_GYR=0.0426 BIAS_FLOOR_G=0.0065 BIAS_FLOOR_A=0.00301 DPF_SIG=1.9 DPF_ADAPT=2.07 VP_K=1.4
+  [fast #20 init] d5c2e5466153: 172 flights in 21 s
+# 20 init    J -0.1502 (dJ +0.6646)  W 1.696  f 1.470 f 1.035 f 1.104 r 2.088 r 3.766 r 0.604 w 1.547 w 0.976 w 1.302  SIG_PX=0.575 HUBER=2.24 OUT_PX=2.27 SIG_ACC=0.143 SIG_GYR=0.0521 BIAS_FLOOR_G=0.00301 BIAS_FLOOR_A=0.0325 DPF_SIG=1.3 DPF_ADAPT=5.51 VP_K=1.78
+  [fast #21 init] 7891d0f71589: 172 flights in 23 s
+# 21 init    J -0.6484 (dJ +0.1664)  W 0.730  f 1.486 f 0.610 f 0.985 r 0.446 r 0.626 r 0.292 w 1.301 w 0.730 w 0.926  SIG_PX=0.621 HUBER=0.787 OUT_PX=1.06 SIG_ACC=0.517 SIG_GYR=0.101 BIAS_FLOOR_G=0.000828 BIAS_FLOOR_A=0.00573 DPF_SIG=2.22 DPF_ADAPT=21.4 VP_K=0.788
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 6 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #22 bo] c0ae4cebf735: 172 flights in 18 s
+# 22 bo      J -0.8216 (dJ -0.0068)  W 0.612  f 1.084 f 0.542 f 0.853 r 0.404 r 0.553 r 0.248 w 1.137 w 0.522 w 0.797  SIG_PX=0.683 HUBER=0.918 OUT_PX=1.55 SIG_ACC=0.271 SIG_GYR=0.0743 BIAS_FLOOR_G=0.00205 BIAS_FLOOR_A=0.0105 DPF_SIG=1.92 DPF_ADAPT=10.4 VP_K=1.16
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #23 exploit] 26cb39bf0488: 172 flights in 17 s
+# 23 exploit J -0.7318 (dJ +0.0830)  W 0.639  f 1.051 f 0.556 f 0.656 r 0.594 r 0.651 r 0.371 w 0.905 w 0.574 w 0.695  SIG_PX=0.436 HUBER=1.1 OUT_PX=1.96 SIG_ACC=0.17 SIG_GYR=0.0603 BIAS_FLOOR_G=0.00463 BIAS_FLOOR_A=0.00857 DPF_SIG=1.98 DPF_ADAPT=13.8 VP_K=0.418
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 6 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #24 bo] 867a8f70283f: 172 flights in 18 s
+# 24 bo      J -0.8355 (dJ -0.0207)  W 0.604  f 1.100 f 0.620 f 0.774 r 0.381 r 0.604 r 0.291 w 1.167 w 0.426 w 0.607  SIG_PX=0.697 HUBER=0.956 OUT_PX=1.5 SIG_ACC=0.265 SIG_GYR=0.0678 BIAS_FLOOR_G=0.00204 BIAS_FLOOR_A=0.00939 DPF_SIG=1.99 DPF_ADAPT=9.04 VP_K=1.18
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 6 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #25 bo] 1621128a46d6: 172 flights in 19 s
+# 25 bo      J -0.4612 (dJ +0.3536)  W 0.916  f 2.101 f 0.635 f 1.464 r 0.558 r 0.689 r 0.296 w 1.755 w 0.836 w 1.122  SIG_PX=0.588 HUBER=0.631 OUT_PX=1.08 SIG_ACC=0.454 SIG_GYR=0.0448 BIAS_FLOOR_G=0.0037 BIAS_FLOOR_A=0.033 DPF_SIG=1.28 DPF_ADAPT=12.4 VP_K=1.39
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #26 bo] d2299f026ece: 172 flights in 21 s
+# 26 bo      J -0.6137 (dJ +0.2011)  W 0.856  f 1.207 f 0.564 f 1.196 r 0.483 r 1.514 r 0.296 w 1.280 w 0.560 w 0.875  SIG_PX=0.821 HUBER=0.917 OUT_PX=1.63 SIG_ACC=0.251 SIG_GYR=0.0746 BIAS_FLOOR_G=0.00174 BIAS_FLOOR_A=0.0317 DPF_SIG=2.03 DPF_ADAPT=13.8 VP_K=1.38
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #27 bo] 204a57c66110: 172 flights in 20 s
+# 27 bo      J -0.7331 (dJ +0.0817)  W 0.695  f 1.300 f 0.657 f 0.761 r 0.486 r 0.799 r 0.239 w 1.239 w 0.569 w 0.766  SIG_PX=0.568 HUBER=1.14 OUT_PX=1.42 SIG_ACC=0.359 SIG_GYR=0.056 BIAS_FLOOR_G=0.00193 BIAS_FLOOR_A=0.00822 DPF_SIG=1.85 DPF_ADAPT=9.7 VP_K=1.29
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #28 bo] d0df9897f056: 172 flights in 19 s
+# 28 bo      J -0.7902 (dJ +0.0246)  W 0.647  f 1.385 f 0.484 f 0.837 r 0.447 r 0.533 r 0.294 w 1.296 w 0.533 w 0.688  SIG_PX=0.694 HUBER=1.23 OUT_PX=1.26 SIG_ACC=0.37 SIG_GYR=0.0685 BIAS_FLOOR_G=0.00187 BIAS_FLOOR_A=0.00685 DPF_SIG=1.86 DPF_ADAPT=10.6 VP_K=1.05
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #29 bo] 26f60c2021d3: 172 flights in 18 s
+# 29 bo      J -0.7894 (dJ +0.0254)  W 0.695  f 1.307 f 0.508 f 0.932 r 0.393 r 0.837 r 0.241 w 1.408 w 0.547 w 0.691  SIG_PX=0.768 HUBER=0.751 OUT_PX=1.22 SIG_ACC=0.292 SIG_GYR=0.0647 BIAS_FLOOR_G=0.0021 BIAS_FLOOR_A=0.00737 DPF_SIG=1.93 DPF_ADAPT=6.11 VP_K=1.53
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #30 bo] aeea2c4cea51: 172 flights in 18 s
+# 30 bo      J -0.6554 (dJ +0.1594)  W 0.881  f 1.117 f 0.605 f 1.001 r 0.559 r 1.923 r 0.290 w 0.941 w 0.717 w 0.649  SIG_PX=0.696 HUBER=1.78 OUT_PX=1.76 SIG_ACC=0.137 SIG_GYR=0.0838 BIAS_FLOOR_G=0.00306 BIAS_FLOOR_A=0.00735 DPF_SIG=2.25 DPF_ADAPT=15.4 VP_K=0.66
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #31 exploit] 38c296018f63: 172 flights in 19 s
+# 31 exploit J -0.7974 (dJ +0.0174)  W 0.637  f 1.142 f 0.523 f 0.965 r 0.380 r 0.748 r 0.253 w 1.182 w 0.467 w 0.601  SIG_PX=0.681 HUBER=0.934 OUT_PX=1.49 SIG_ACC=0.291 SIG_GYR=0.0638 BIAS_FLOOR_G=0.00198 BIAS_FLOOR_A=0.00906 DPF_SIG=1.99 DPF_ADAPT=9.91 VP_K=0.88
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #32 bo] 0c746d24c234: 172 flights in 32 s
+# 32 bo      J -0.8222 (dJ -0.0074)  W 0.642  f 1.329 f 0.610 f 0.793 r 0.397 r 0.671 r 0.262 w 1.066 w 0.467 w 0.774  SIG_PX=0.604 HUBER=0.684 OUT_PX=1 SIG_ACC=0.225 SIG_GYR=0.0696 BIAS_FLOOR_G=0.00318 BIAS_FLOOR_A=0.0092 DPF_SIG=1.78 DPF_ADAPT=4.52 VP_K=1.78
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #33 bo] 2a9462e59cfd: 172 flights in 28 s
+# 33 bo      J -0.4647 (dJ +0.3501)  W 0.945  f 2.111 f 0.554 f 1.026 r 0.642 r 1.109 r 0.354 w 1.743 w 0.767 w 0.935  SIG_PX=0.4 HUBER=1.65 OUT_PX=2.25 SIG_ACC=0.565 SIG_GYR=0.0586 BIAS_FLOOR_G=0.000865 BIAS_FLOOR_A=0.00352 DPF_SIG=1.21 DPF_ADAPT=2.9 VP_K=1.74
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #34 bo] 8f6b16305cfa: 172 flights in 22 s
+# 34 bo      J -0.6275 (dJ +0.1873)  W 0.809  f 1.158 f 0.625 f 1.060 r 0.564 r 0.948 r 0.373 w 1.033 w 0.631 w 1.428  SIG_PX=0.61 HUBER=0.856 OUT_PX=2.45 SIG_ACC=0.2 SIG_GYR=0.127 BIAS_FLOOR_G=0.00292 BIAS_FLOOR_A=0.0077 DPF_SIG=1.69 DPF_ADAPT=2.27 VP_K=1.58
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 2 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #35 bo] 4ec4e20d9976: 172 flights in 17 s
+# 35 bo      J -0.6989 (dJ +0.1159)  W 0.696  f 1.232 f 0.634 f 1.003 r 0.481 r 0.681 r 0.273 w 1.240 w 0.580 w 0.796  SIG_PX=0.842 HUBER=1.09 OUT_PX=2.25 SIG_ACC=0.329 SIG_GYR=0.0684 BIAS_FLOOR_G=0.00289 BIAS_FLOOR_A=0.00705 DPF_SIG=2.03 DPF_ADAPT=12 VP_K=1.37
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #36 bo] 11aa87d3694a: 172 flights in 17 s
+# 36 bo      J -0.7304 (dJ +0.0844)  W 0.715  f 1.431 f 0.667 f 1.066 r 0.392 r 0.862 r 0.253 w 1.293 w 0.405 w 0.700  SIG_PX=0.605 HUBER=0.504 OUT_PX=1 SIG_ACC=0.254 SIG_GYR=0.0688 BIAS_FLOOR_G=0.00338 BIAS_FLOOR_A=0.0092 DPF_SIG=2.04 DPF_ADAPT=3.83 VP_K=1.45
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #37 bo] c10feaa7eed6: 172 flights in 17 s
+# 37 bo      J -0.7517 (dJ +0.0632)  W 0.675  f 1.313 f 0.564 f 1.015 r 0.434 r 0.644 r 0.262 w 1.265 w 0.550 w 0.709  SIG_PX=0.602 HUBER=0.866 OUT_PX=1.42 SIG_ACC=0.342 SIG_GYR=0.0703 BIAS_FLOOR_G=0.00136 BIAS_FLOOR_A=0.00798 DPF_SIG=1.67 DPF_ADAPT=15.2 VP_K=1.68
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #38 bo] d122263c31d4: 172 flights in 25 s
+# 38 bo      J -0.7933 (dJ +0.0215)  W 0.666  f 1.142 f 0.577 f 1.045 r 0.407 r 0.902 r 0.225 w 1.096 w 0.466 w 0.596  SIG_PX=0.932 HUBER=0.877 OUT_PX=1.34 SIG_ACC=0.151 SIG_GYR=0.073 BIAS_FLOOR_G=0.00182 BIAS_FLOOR_A=0.00836 DPF_SIG=1.78 DPF_ADAPT=12.4 VP_K=1.48
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #39 exploit] 47d2fa142297: 172 flights in 24 s
+# 39 exploit J -0.7955 (dJ +0.0193)  W 0.642  f 1.440 f 0.629 f 0.760 r 0.399 r 0.566 r 0.243 w 1.245 w 0.554 w 0.663  SIG_PX=0.628 HUBER=0.94 OUT_PX=1.37 SIG_ACC=0.316 SIG_GYR=0.0704 BIAS_FLOOR_G=0.00195 BIAS_FLOOR_A=0.00898 DPF_SIG=1.99 DPF_ADAPT=10.6 VP_K=1.16
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #40 bo] e1e8a7e1a156: 172 flights in 27 s
+# 40 bo      J -0.7538 (dJ +0.0610)  W 0.694  f 1.465 f 0.474 f 0.787 r 0.421 r 1.037 r 0.286 w 1.002 w 0.475 w 0.635  SIG_PX=0.647 HUBER=0.882 OUT_PX=1 SIG_ACC=0.169 SIG_GYR=0.0673 BIAS_FLOOR_G=0.00253 BIAS_FLOOR_A=0.00721 DPF_SIG=2 DPF_ADAPT=3.74 VP_K=1.84
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 7 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #41 bo] 4a00dc62b46f: 172 flights in 29 s
+# 41 bo      J -0.8018 (dJ +0.0131)  W 0.612  f 0.879 f 0.457 f 0.685 r 0.440 r 0.788 r 0.258 w 1.120 w 0.546 w 0.683  SIG_PX=0.546 HUBER=0.778 OUT_PX=1.51 SIG_ACC=0.19 SIG_GYR=0.0681 BIAS_FLOOR_G=0.00316 BIAS_FLOOR_A=0.00631 DPF_SIG=2.28 DPF_ADAPT=18.1 VP_K=0.885
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 4 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #42 bo] d083d43d7f48: 172 flights in 25 s
+# 42 bo      J -0.7520 (dJ +0.0628)  W 0.766  f 1.486 f 0.604 f 0.908 r 0.378 r 1.254 r 0.257 w 1.252 w 0.455 w 0.704  SIG_PX=0.783 HUBER=0.897 OUT_PX=1.03 SIG_ACC=0.206 SIG_GYR=0.0595 BIAS_FLOOR_G=0.00175 BIAS_FLOOR_A=0.00901 DPF_SIG=1.92 DPF_ADAPT=9.88 VP_K=1.46
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #43 bo] 04c8382ef5d9: 172 flights in 28 s
+# 43 bo      J -0.8794 (dJ -0.0646)  W 0.590  f 0.967 f 0.516 f 0.810 r 0.498 r 0.652 r 0.241 w 0.910 w 0.494 w 0.599  SIG_PX=0.608 HUBER=0.839 OUT_PX=1.69 SIG_ACC=0.194 SIG_GYR=0.0723 BIAS_FLOOR_G=0.00134 BIAS_FLOOR_A=0.00821 DPF_SIG=1.96 DPF_ADAPT=10.2 VP_K=1.45
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #44 bo] fe5f2326d475: 172 flights in 28 s
+# 44 bo      J -0.8822 (dJ -0.0673)  W 0.574  f 0.922 f 0.581 f 0.865 r 0.341 r 0.528 r 0.221 w 1.157 w 0.469 w 0.716  SIG_PX=0.653 HUBER=0.691 OUT_PX=1.8 SIG_ACC=0.192 SIG_GYR=0.0683 BIAS_FLOOR_G=0.00137 BIAS_FLOOR_A=0.00821 DPF_SIG=1.96 DPF_ADAPT=12.3 VP_K=1.77
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #45 bo] ec6a5261613e: 172 flights in 29 s
+# 45 bo      J -0.8254 (dJ -0.0106)  W 0.629  f 1.086 f 0.557 f 0.819 r 0.370 r 0.836 r 0.249 w 0.964 w 0.497 w 0.712  SIG_PX=0.674 HUBER=0.575 OUT_PX=2.07 SIG_ACC=0.147 SIG_GYR=0.0749 BIAS_FLOOR_G=0.000868 BIAS_FLOOR_A=0.00809 DPF_SIG=1.97 DPF_ADAPT=16.1 VP_K=1.42
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #46 bo] 37947b3d6aec: 172 flights in 31 s
+# 46 bo      J -0.8814 (dJ -0.0666)  W 0.556  f 0.974 f 0.540 f 0.716 r 0.381 r 0.613 r 0.243 w 0.925 w 0.402 w 0.641  SIG_PX=0.585 HUBER=0.732 OUT_PX=1.68 SIG_ACC=0.194 SIG_GYR=0.0739 BIAS_FLOOR_G=0.00133 BIAS_FLOOR_A=0.00746 DPF_SIG=1.96 DPF_ADAPT=11.1 VP_K=1.38
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #47 exploit] 60508686c000: 172 flights in 30 s
+# 47 exploit J -0.8357 (dJ -0.0209)  W 0.608  f 0.988 f 0.614 f 0.800 r 0.394 r 0.596 r 0.247 w 1.047 w 0.540 w 0.830  SIG_PX=0.662 HUBER=0.732 OUT_PX=1.76 SIG_ACC=0.198 SIG_GYR=0.0706 BIAS_FLOOR_G=0.00133 BIAS_FLOOR_A=0.00749 DPF_SIG=1.9 DPF_ADAPT=15.1 VP_K=2.21
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #48 bo] 17385aa8bf23: 172 flights in 38 s
+# 48 bo      J -0.8525 (dJ -0.0377)  W 0.585  f 0.990 f 0.482 f 0.660 r 0.394 r 0.648 r 0.242 w 1.004 w 0.563 w 0.749  SIG_PX=0.542 HUBER=0.647 OUT_PX=1.8 SIG_ACC=0.216 SIG_GYR=0.0674 BIAS_FLOOR_G=0.00114 BIAS_FLOOR_A=0.00724 DPF_SIG=2.09 DPF_ADAPT=13.7 VP_K=1.3
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #49 bo] 5efdbabb0ed8: 172 flights in 34 s
+# 49 bo      J -0.8699 (dJ -0.0551)  W 0.584  f 0.945 f 0.548 f 0.558 r 0.415 r 0.762 r 0.247 w 0.940 w 0.494 w 0.671  SIG_PX=0.484 HUBER=0.707 OUT_PX=1.84 SIG_ACC=0.175 SIG_GYR=0.0667 BIAS_FLOOR_G=0.000979 BIAS_FLOOR_A=0.00783 DPF_SIG=2.11 DPF_ADAPT=7.24 VP_K=1.47
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #50 bo] 472369b8aa87: 172 flights in 34 s
+# 50 bo      J -0.7605 (dJ +0.0543)  W 0.624  f 0.944 f 0.584 f 0.973 r 0.383 r 0.752 r 0.262 w 1.083 w 0.468 w 0.646  SIG_PX=0.681 HUBER=0.715 OUT_PX=1.54 SIG_ACC=0.161 SIG_GYR=0.0822 BIAS_FLOOR_G=0.00136 BIAS_FLOOR_A=0.00904 DPF_SIG=2.06 DPF_ADAPT=9.77 VP_K=1.85
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #51 bo] 3e2ccf196b59: 172 flights in 31 s
+# 51 bo      J -0.8297 (dJ -0.0149)  W 0.597  f 0.996 f 0.489 f 0.804 r 0.454 r 0.643 r 0.280 w 1.015 w 0.409 w 0.702  SIG_PX=0.559 HUBER=0.652 OUT_PX=1.89 SIG_ACC=0.192 SIG_GYR=0.0675 BIAS_FLOOR_G=0.00109 BIAS_FLOOR_A=0.0077 DPF_SIG=1.9 DPF_ADAPT=9.23 VP_K=1.05
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #52 bo] 0210bd1194ce: 172 flights in 23 s
+# 52 bo      J -0.8906 (dJ -0.0758)  W 0.560  f 0.995 f 0.471 f 0.636 r 0.413 r 0.592 r 0.237 w 0.999 w 0.450 w 0.688  SIG_PX=0.465 HUBER=0.528 OUT_PX=1.81 SIG_ACC=0.171 SIG_GYR=0.0701 BIAS_FLOOR_G=0.00121 BIAS_FLOOR_A=0.00775 DPF_SIG=2.02 DPF_ADAPT=7.06 VP_K=1.28
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #53 bo] 8c738744071a: 172 flights in 25 s
+# 53 bo      J -0.8651 (dJ -0.0503)  W 0.632  f 1.062 f 0.609 f 0.804 r 0.367 r 0.974 r 0.232 w 0.880 w 0.496 w 0.587  SIG_PX=0.471 HUBER=0.514 OUT_PX=1.72 SIG_ACC=0.161 SIG_GYR=0.068 BIAS_FLOOR_G=0.00104 BIAS_FLOOR_A=0.00812 DPF_SIG=2.02 DPF_ADAPT=7.35 VP_K=1.21
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 1 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #54 bo] 20b5240ddd4a: 172 flights in 19 s
+# 54 bo      J -0.8388 (dJ -0.0240)  W 0.613  f 0.971 f 0.455 f 0.743 r 0.368 r 0.862 r 0.249 w 0.878 w 0.561 w 0.786  SIG_PX=0.5 HUBER=0.497 OUT_PX=1.78 SIG_ACC=0.158 SIG_GYR=0.0713 BIAS_FLOOR_G=0.00117 BIAS_FLOOR_A=0.00789 DPF_SIG=2.03 DPF_ADAPT=7.09 VP_K=1.42
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #55 exploit] 171e329d3993: 172 flights in 22 s
+# 55 exploit J -0.8487 (dJ -0.0338)  W 0.604  f 1.046 f 0.424 f 0.706 r 0.369 r 0.622 r 0.261 w 1.073 w 0.496 w 0.996  SIG_PX=0.505 HUBER=0.684 OUT_PX=1.76 SIG_ACC=0.226 SIG_GYR=0.0696 BIAS_FLOOR_G=0.0011 BIAS_FLOOR_A=0.00802 DPF_SIG=2.02 DPF_ADAPT=15.5 VP_K=1.26
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #56 bo] b436d35495e2: 172 flights in 23 s
+# 56 bo      J -0.8315 (dJ -0.0167)  W 0.628  f 0.952 f 0.570 f 0.756 r 0.391 r 0.920 r 0.256 w 0.956 w 0.432 w 0.738  SIG_PX=0.625 HUBER=0.773 OUT_PX=1.67 SIG_ACC=0.189 SIG_GYR=0.0694 BIAS_FLOOR_G=0.00126 BIAS_FLOOR_A=0.0083 DPF_SIG=2.04 DPF_ADAPT=9.23 VP_K=1.45
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #57 bo] 3cee719792e4: 172 flights in 18 s
+# 57 bo      J -0.8822 (dJ -0.0674)  W 0.591  f 0.875 f 0.490 f 0.651 r 0.416 r 0.891 r 0.230 w 0.844 w 0.459 w 0.697  SIG_PX=0.434 HUBER=0.522 OUT_PX=1.82 SIG_ACC=0.166 SIG_GYR=0.0683 BIAS_FLOOR_G=0.00127 BIAS_FLOOR_A=0.00599 DPF_SIG=2.02 DPF_ADAPT=8.24 VP_K=1.27
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #58 bo] b86c888b45c0: 172 flights in 19 s
+# 58 bo      J -0.8467 (dJ -0.0319)  W 0.603  f 1.042 f 0.527 f 1.052 r 0.350 r 0.682 r 0.234 w 0.836 w 0.478 w 0.770  SIG_PX=0.477 HUBER=0.4 OUT_PX=2.08 SIG_ACC=0.153 SIG_GYR=0.0721 BIAS_FLOOR_G=0.000673 BIAS_FLOOR_A=0.00254 DPF_SIG=2.01 DPF_ADAPT=8.98 VP_K=0.906
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #59 bo] 4569739f1b9e: 172 flights in 19 s
+# 59 bo      J -0.7173 (dJ +0.0975)  W 0.735  f 0.912 f 0.648 f 0.776 r 0.802 r 0.929 r 0.295 w 1.056 w 0.566 w 0.805  SIG_PX=1.02 HUBER=0.499 OUT_PX=2.49 SIG_ACC=0.247 SIG_GYR=0.156 BIAS_FLOOR_G=0.00111 BIAS_FLOOR_A=0.00328 DPF_SIG=3.18 DPF_ADAPT=4 VP_K=2.13
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #60 bo] d943e601dc80: 172 flights in 17 s
+# 60 bo      J -0.9170 (dJ -0.1022)  W 0.562  f 0.957 f 0.430 f 0.741 r 0.382 r 0.683 r 0.258 w 0.976 w 0.421 w 0.572  SIG_PX=0.463 HUBER=0.527 OUT_PX=1.8 SIG_ACC=0.16 SIG_GYR=0.0683 BIAS_FLOOR_G=0.00139 BIAS_FLOOR_A=0.00532 DPF_SIG=2.02 DPF_ADAPT=9.07 VP_K=1.34
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #61 bo] c253ae25b203: 172 flights in 17 s
+# 61 bo      J -0.8589 (dJ -0.0441)  W 0.609  f 0.942 f 0.552 f 0.675 r 0.418 r 0.831 r 0.224 w 0.927 w 0.474 w 0.799  SIG_PX=0.423 HUBER=0.508 OUT_PX=1.78 SIG_ACC=0.157 SIG_GYR=0.0675 BIAS_FLOOR_G=0.00115 BIAS_FLOOR_A=0.00416 DPF_SIG=2.01 DPF_ADAPT=8.5 VP_K=1.36
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #62 bo] d3d63f3c60b8: 172 flights in 20 s
+# 62 bo      J -0.8820 (dJ -0.0671)  W 0.583  f 1.018 f 0.578 f 0.696 r 0.359 r 0.739 r 0.246 w 0.921 w 0.435 w 0.663  SIG_PX=0.479 HUBER=0.455 OUT_PX=1.89 SIG_ACC=0.153 SIG_GYR=0.0675 BIAS_FLOOR_G=0.000924 BIAS_FLOOR_A=0.00522 DPF_SIG=2.04 DPF_ADAPT=8.03 VP_K=1.46
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+# 63 exploit J -0.9170 (dJ -0.1022)  W 0.562  f 0.957 f 0.430 f 0.741 r 0.382 r 0.683 r 0.258 w 0.976 w 0.421 w 0.572  SIG_PX=0.463 HUBER=0.527 OUT_PX=1.8 SIG_ACC=0.16 SIG_GYR=0.0683 BIAS_FLOOR_G=0.00139 BIAS_FLOOR_A=0.00532 DPF_SIG=2.02 DPF_ADAPT=9.07 VP_K=1.34
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #64 bo] c515bb947e7e: 172 flights in 22 s
+# 64 bo      J -0.6355 (dJ +0.1793)  W 0.707  f 1.080 f 0.678 f 1.026 r 0.504 r 0.625 r 0.294 w 1.117 w 0.804 w 0.938  SIG_PX=0.747 HUBER=0.582 OUT_PX=1.08 SIG_ACC=0.263 SIG_GYR=0.158 BIAS_FLOOR_G=0.00316 BIAS_FLOOR_A=0.0294 DPF_SIG=3.15 DPF_ADAPT=4.98 VP_K=0.983
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #65 bo] 7956dfc2bae6: 172 flights in 20 s
+# 65 bo      J -0.8331 (dJ -0.0182)  W 0.731  f 0.980 f 0.579 f 0.966 r 0.342 r 1.440 r 0.275 w 0.951 w 0.424 w 0.758  SIG_PX=0.484 HUBER=0.403 OUT_PX=1.9 SIG_ACC=0.157 SIG_GYR=0.0668 BIAS_FLOOR_G=0.000769 BIAS_FLOOR_A=0.00496 DPF_SIG=2.03 DPF_ADAPT=8.14 VP_K=1.47
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #66 bo] 5db3680209ec: 172 flights in 17 s
+# 66 bo      J -0.8942 (dJ -0.0794)  W 0.559  f 0.850 f 0.484 f 0.555 r 0.368 r 0.698 r 0.291 w 0.891 w 0.456 w 0.754  SIG_PX=0.461 HUBER=0.595 OUT_PX=1.8 SIG_ACC=0.161 SIG_GYR=0.07 BIAS_FLOOR_G=0.00153 BIAS_FLOOR_A=0.00526 DPF_SIG=2.02 DPF_ADAPT=9.96 VP_K=1.31
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #67 bo] be0115022c2a: 172 flights in 18 s
+# 67 bo      J -0.8534 (dJ -0.0386)  W 0.578  f 0.960 f 0.566 f 0.717 r 0.406 r 0.634 r 0.271 w 0.852 w 0.480 w 0.736  SIG_PX=0.459 HUBER=0.627 OUT_PX=1.77 SIG_ACC=0.151 SIG_GYR=0.07 BIAS_FLOOR_G=0.00148 BIAS_FLOOR_A=0.00503 DPF_SIG=2 DPF_ADAPT=11.7 VP_K=1.32
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #68 bo] 05dbcc4a92fd: 172 flights in 17 s
+# 68 bo      J -0.8341 (dJ -0.0193)  W 0.611  f 1.050 f 0.506 f 0.789 r 0.369 r 0.888 r 0.247 w 0.819 w 0.464 w 0.692  SIG_PX=0.453 HUBER=0.571 OUT_PX=1.77 SIG_ACC=0.12 SIG_GYR=0.0677 BIAS_FLOOR_G=0.000652 BIAS_FLOOR_A=0.00496 DPF_SIG=1.99 DPF_ADAPT=4.09 VP_K=1.03
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #69 bo] e8be1acf622a: 172 flights in 17 s
+# 69 bo      J -0.8576 (dJ -0.0428)  W 0.601  f 1.018 f 0.470 f 0.817 r 0.430 r 0.685 r 0.240 w 0.948 w 0.498 w 0.750  SIG_PX=0.526 HUBER=0.413 OUT_PX=1.97 SIG_ACC=0.189 SIG_GYR=0.0714 BIAS_FLOOR_G=0.00298 BIAS_FLOOR_A=0.00369 DPF_SIG=1.94 DPF_ADAPT=14.3 VP_K=1.09
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #70 bo] 213d67924343: 172 flights in 17 s
+# 70 bo      J -0.8882 (dJ -0.0734)  W 0.553  f 0.906 f 0.539 f 0.638 r 0.357 r 0.652 r 0.244 w 0.890 w 0.507 w 0.650  SIG_PX=0.449 HUBER=0.547 OUT_PX=1.84 SIG_ACC=0.173 SIG_GYR=0.0691 BIAS_FLOOR_G=0.00131 BIAS_FLOOR_A=0.00521 DPF_SIG=2 DPF_ADAPT=8.58 VP_K=1.34
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #71 exploit] fc5aaf2dbf39: 172 flights in 17 s
+# 71 exploit J -0.8488 (dJ -0.0340)  W 0.620  f 1.101 f 0.422 f 0.673 r 0.414 r 0.691 r 0.342 w 1.000 w 0.571 w 0.775  SIG_PX=0.414 HUBER=0.562 OUT_PX=1.81 SIG_ACC=0.169 SIG_GYR=0.0666 BIAS_FLOOR_G=0.00193 BIAS_FLOOR_A=0.00635 DPF_SIG=2.01 DPF_ADAPT=8.84 VP_K=1.27
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #72 bo] 6d3a7bbcb335: 172 flights in 19 s
+# 72 bo      J -0.8749 (dJ -0.0601)  W 0.566  f 0.946 f 0.498 f 0.759 r 0.363 r 0.639 r 0.230 w 0.946 w 0.535 w 0.644  SIG_PX=0.48 HUBER=0.539 OUT_PX=1.79 SIG_ACC=0.169 SIG_GYR=0.0708 BIAS_FLOOR_G=0.00158 BIAS_FLOOR_A=0.00547 DPF_SIG=2.04 DPF_ADAPT=9.29 VP_K=1.44
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #73 bo] 7adb79023bf0: 172 flights in 18 s
+# 73 bo      J -0.8592 (dJ -0.0444)  W 0.558  f 0.942 f 0.465 f 0.699 r 0.481 r 0.588 r 0.263 w 0.876 w 0.454 w 0.599  SIG_PX=0.427 HUBER=0.522 OUT_PX=1.8 SIG_ACC=0.174 SIG_GYR=0.0718 BIAS_FLOOR_G=0.00207 BIAS_FLOOR_A=0.00536 DPF_SIG=2.05 DPF_ADAPT=8.7 VP_K=1.18
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #74 bo] cef9f7741944: 172 flights in 18 s
+# 74 bo      J -0.9074 (dJ -0.0926)  W 0.554  f 0.854 f 0.447 f 0.674 r 0.360 r 0.788 r 0.230 w 0.828 w 0.470 w 0.620  SIG_PX=0.444 HUBER=0.561 OUT_PX=1.84 SIG_ACC=0.179 SIG_GYR=0.0694 BIAS_FLOOR_G=0.00123 BIAS_FLOOR_A=0.00532 DPF_SIG=1.99 DPF_ADAPT=8.09 VP_K=1.33
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #75 bo] 8a9d96b6f8d0: 172 flights in 17 s
+# 75 bo      J -0.4289 (dJ +0.3859)  W 1.045  f 2.178 f 0.952 f 2.753 r 0.469 r 0.505 r 0.263 w 1.660 w 1.132 w 1.383  SIG_PX=0.824 HUBER=0.477 OUT_PX=1.13 SIG_ACC=0.596 SIG_GYR=0.156 BIAS_FLOOR_G=0.00522 BIAS_FLOOR_A=0.00253 DPF_SIG=1.29 DPF_ADAPT=10.2 VP_K=0.458
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 3 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #76 bo] 108ad5a2457e: 172 flights in 17 s
+# 76 bo      J -0.3017 (dJ +0.5131)  W 1.208  f 1.556 f 0.917 f 0.980 r 1.902 r 1.386 r 0.542 w 1.102 w 0.807 w 1.470  SIG_PX=0.355 HUBER=0.553 OUT_PX=2.41 SIG_ACC=0.148 SIG_GYR=0.158 BIAS_FLOOR_G=0.00489 BIAS_FLOOR_A=0.0368 DPF_SIG=3.17 DPF_ADAPT=2.29 VP_K=1.09
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #77 bo] 2ef6b32f690f: 172 flights in 17 s
+# 77 bo      J -0.9000 (dJ -0.0852)  W 0.555  f 0.786 f 0.449 f 0.747 r 0.387 r 0.668 r 0.279 w 0.932 w 0.376 w 0.707  SIG_PX=0.427 HUBER=0.592 OUT_PX=1.82 SIG_ACC=0.177 SIG_GYR=0.0679 BIAS_FLOOR_G=0.00119 BIAS_FLOOR_A=0.00525 DPF_SIG=1.87 DPF_ADAPT=7.44 VP_K=1.38
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #78 bo] e269819b3a09: 172 flights in 18 s
+# 78 bo      J -0.7572 (dJ +0.0576)  W 0.839  f 1.087 f 0.728 f 1.343 r 0.363 r 1.803 r 0.232 w 0.959 w 0.466 w 0.689  SIG_PX=0.49 HUBER=0.402 OUT_PX=1.95 SIG_ACC=0.129 SIG_GYR=0.0611 BIAS_FLOOR_G=0.00138 BIAS_FLOOR_A=0.00285 DPF_SIG=1.2 DPF_ADAPT=2.4 VP_K=1.93
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+# 79 exploit J -0.9000 (dJ -0.0852)  W 0.555  f 0.786 f 0.449 f 0.747 r 0.387 r 0.668 r 0.279 w 0.932 w 0.376 w 0.707  SIG_PX=0.427 HUBER=0.592 OUT_PX=1.82 SIG_ACC=0.177 SIG_GYR=0.0679 BIAS_FLOOR_G=0.00119 BIAS_FLOOR_A=0.00525 DPF_SIG=1.87 DPF_ADAPT=7.44 VP_K=1.38
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #80 bo] 84656589f61c: 172 flights in 17 s
+# 80 bo      J -0.8739 (dJ -0.0591)  W 0.622  f 0.881 f 0.536 f 0.713 r 0.330 r 0.974 r 0.247 w 1.032 w 0.506 w 0.699  SIG_PX=0.44 HUBER=0.589 OUT_PX=1.87 SIG_ACC=0.178 SIG_GYR=0.0686 BIAS_FLOOR_G=0.00114 BIAS_FLOOR_A=0.0051 DPF_SIG=1.8 DPF_ADAPT=7.44 VP_K=1.2
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #81 bo] bb941daaa531: 172 flights in 17 s
+# 81 bo      J -0.8645 (dJ -0.0497)  W 0.579  f 0.916 f 0.546 f 0.780 r 0.444 r 0.536 r 0.266 w 1.024 w 0.489 w 0.701  SIG_PX=0.41 HUBER=0.612 OUT_PX=1.9 SIG_ACC=0.174 SIG_GYR=0.0677 BIAS_FLOOR_G=0.00117 BIAS_FLOOR_A=0.00485 DPF_SIG=1.89 DPF_ADAPT=6.85 VP_K=1.36
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #82 bo] 7b102ec55016: 172 flights in 17 s
+# 82 bo      J -0.8455 (dJ -0.0307)  W 0.596  f 0.970 f 0.538 f 0.724 r 0.347 r 0.698 r 0.268 w 1.060 w 0.508 w 0.719  SIG_PX=0.44 HUBER=0.543 OUT_PX=1.78 SIG_ACC=0.176 SIG_GYR=0.0709 BIAS_FLOOR_G=0.00111 BIAS_FLOOR_A=0.0054 DPF_SIG=1.87 DPF_ADAPT=7.13 VP_K=1.38
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #83 bo] 3f81c687d91f: 172 flights in 17 s
+# 83 bo      J -0.8458 (dJ -0.0310)  W 0.588  f 0.977 f 0.540 f 0.895 r 0.346 r 0.781 r 0.245 w 0.778 w 0.486 w 0.642  SIG_PX=0.443 HUBER=0.43 OUT_PX=2.25 SIG_ACC=0.158 SIG_GYR=0.0688 BIAS_FLOOR_G=0.00143 BIAS_FLOOR_A=0.00483 DPF_SIG=2.04 DPF_ADAPT=8.17 VP_K=1.21
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #84 bo] 7f6a5b06536a: 172 flights in 17 s
+# 84 bo      J -0.8738 (dJ -0.0590)  W 0.595  f 0.950 f 0.445 f 0.634 r 0.452 r 0.730 r 0.219 w 0.945 w 0.479 w 0.882  SIG_PX=0.436 HUBER=0.59 OUT_PX=1.85 SIG_ACC=0.177 SIG_GYR=0.067 BIAS_FLOOR_G=0.00121 BIAS_FLOOR_A=0.00489 DPF_SIG=1.94 DPF_ADAPT=7.48 VP_K=1.36
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #85 bo] db0c26dddaf0: 172 flights in 17 s
+# 85 bo      J -0.6173 (dJ +0.1975)  W 0.732  f 1.144 f 0.642 f 1.115 r 0.564 r 0.744 r 0.346 w 0.987 w 0.625 w 0.966  SIG_PX=0.734 HUBER=2.33 OUT_PX=1.04 SIG_ACC=0.13 SIG_GYR=0.132 BIAS_FLOOR_G=0.00477 BIAS_FLOOR_A=0.00255 DPF_SIG=1.39 DPF_ADAPT=2.04 VP_K=0.947
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #86 bo] 2f789079e5a4: 172 flights in 17 s
+# 86 bo      J -0.8838 (dJ -0.0690)  W 0.556  f 0.936 f 0.411 f 0.629 r 0.398 r 0.679 r 0.244 w 0.962 w 0.373 w 0.722  SIG_PX=0.449 HUBER=0.564 OUT_PX=1.84 SIG_ACC=0.174 SIG_GYR=0.0659 BIAS_FLOOR_G=0.00118 BIAS_FLOOR_A=0.00526 DPF_SIG=1.93 DPF_ADAPT=8.76 VP_K=1.32
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #87 exploit] de5b23a5af52: 172 flights in 17 s
+# 87 exploit J -0.8761 (dJ -0.0613)  W 0.563  f 0.933 f 0.557 f 0.812 r 0.384 r 0.637 r 0.232 w 0.827 w 0.464 w 0.653  SIG_PX=0.473 HUBER=0.594 OUT_PX=1.84 SIG_ACC=0.178 SIG_GYR=0.0678 BIAS_FLOOR_G=0.00116 BIAS_FLOOR_A=0.00534 DPF_SIG=1.97 DPF_ADAPT=9.67 VP_K=1.19
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #88 bo] f0c862089dae: 172 flights in 17 s
+# 88 bo      J -0.8903 (dJ -0.0755)  W 0.565  f 0.907 f 0.381 f 0.719 r 0.510 r 0.648 r 0.248 w 0.891 w 0.486 w 0.584  SIG_PX=0.439 HUBER=0.572 OUT_PX=1.83 SIG_ACC=0.175 SIG_GYR=0.0664 BIAS_FLOOR_G=0.00121 BIAS_FLOOR_A=0.00539 DPF_SIG=1.93 DPF_ADAPT=6.58 VP_K=1.19
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #89 bo] b7ad075ea350: 172 flights in 17 s
+# 89 bo      J -0.7921 (dJ +0.0227)  W 0.657  f 0.883 f 0.583 f 0.739 r 0.502 r 0.685 r 0.456 w 0.838 w 0.608 w 0.949  SIG_PX=0.369 HUBER=0.457 OUT_PX=2.36 SIG_ACC=0.18 SIG_GYR=0.0771 BIAS_FLOOR_G=0.00053 BIAS_FLOOR_A=0.0026 DPF_SIG=2.49 DPF_ADAPT=3.39 VP_K=0.435
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #90 bo] fed8ccf5f959: 172 flights in 17 s
+# 90 bo      J -0.8816 (dJ -0.0668)  W 0.589  f 0.848 f 0.520 f 0.699 r 0.322 r 0.874 r 0.265 w 0.881 w 0.511 w 0.691  SIG_PX=0.466 HUBER=0.544 OUT_PX=1.82 SIG_ACC=0.174 SIG_GYR=0.0659 BIAS_FLOOR_G=0.00111 BIAS_FLOOR_A=0.00526 DPF_SIG=1.93 DPF_ADAPT=8.53 VP_K=1.28
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #91 bo] 138bfad1d931: 172 flights in 17 s
+# 91 bo      J -0.8922 (dJ -0.0774)  W 0.555  f 0.954 f 0.573 f 0.683 r 0.361 r 0.600 r 0.257 w 0.900 w 0.406 w 0.709  SIG_PX=0.464 HUBER=0.552 OUT_PX=1.84 SIG_ACC=0.173 SIG_GYR=0.0652 BIAS_FLOOR_G=0.00111 BIAS_FLOOR_A=0.00533 DPF_SIG=1.91 DPF_ADAPT=7.44 VP_K=1.23
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #92 bo] e4ba35af3248: 172 flights in 17 s
+# 92 bo      J -0.9095 (dJ -0.0947)  W 0.548  f 0.943 f 0.449 f 0.778 r 0.351 r 0.625 r 0.261 w 0.902 w 0.400 w 0.628  SIG_PX=0.447 HUBER=0.608 OUT_PX=1.78 SIG_ACC=0.175 SIG_GYR=0.0674 BIAS_FLOOR_G=0.00132 BIAS_FLOOR_A=0.00562 DPF_SIG=1.89 DPF_ADAPT=8.25 VP_K=1.24
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #93 bo] 133ee63713aa: 172 flights in 16 s
+# 93 bo      J -0.8971 (dJ -0.0823)  W 0.558  f 0.941 f 0.410 f 0.854 r 0.333 r 0.616 r 0.235 w 1.006 w 0.453 w 0.661  SIG_PX=0.475 HUBER=0.574 OUT_PX=1.78 SIG_ACC=0.175 SIG_GYR=0.0652 BIAS_FLOOR_G=0.00109 BIAS_FLOOR_A=0.00538 DPF_SIG=1.9 DPF_ADAPT=8.44 VP_K=1.29
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #94 bo] eabf808b8f15: 172 flights in 16 s
+# 94 bo      J -0.8468 (dJ -0.0320)  W 0.592  f 0.859 f 0.575 f 0.801 r 0.318 r 0.790 r 0.253 w 0.974 w 0.461 w 0.714  SIG_PX=0.471 HUBER=0.557 OUT_PX=1.81 SIG_ACC=0.168 SIG_GYR=0.0651 BIAS_FLOOR_G=0.00115 BIAS_FLOOR_A=0.00544 DPF_SIG=1.86 DPF_ADAPT=6.99 VP_K=1.13
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #95 exploit] a71f2080cd68: 172 flights in 17 s
+# 95 exploit J -0.8453 (dJ -0.0304)  W 0.595  f 0.890 f 0.463 f 0.875 r 0.452 r 0.688 r 0.264 w 0.831 w 0.544 w 0.731  SIG_PX=0.431 HUBER=0.557 OUT_PX=1.84 SIG_ACC=0.174 SIG_GYR=0.0686 BIAS_FLOOR_G=0.00126 BIAS_FLOOR_A=0.00507 DPF_SIG=1.93 DPF_ADAPT=7.13 VP_K=1.19
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #96 bo] 2928dd4bed97: 172 flights in 16 s
+# 96 bo      J -0.9040 (dJ -0.0892)  W 0.543  f 0.956 f 0.414 f 0.832 r 0.351 r 0.594 r 0.244 w 0.888 w 0.458 w 0.585  SIG_PX=0.458 HUBER=0.574 OUT_PX=1.78 SIG_ACC=0.181 SIG_GYR=0.0687 BIAS_FLOOR_G=0.00109 BIAS_FLOOR_A=0.00521 DPF_SIG=1.93 DPF_ADAPT=7.65 VP_K=1.13
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #97 bo] 71f6b20724be: 172 flights in 16 s
+# 97 bo      J -0.9329 (dJ -0.1181)  W 0.538  f 0.864 f 0.490 f 0.798 r 0.397 r 0.558 r 0.224 w 0.955 w 0.431 w 0.563  SIG_PX=0.439 HUBER=0.598 OUT_PX=1.76 SIG_ACC=0.185 SIG_GYR=0.0682 BIAS_FLOOR_G=0.00101 BIAS_FLOOR_A=0.00541 DPF_SIG=1.96 DPF_ADAPT=6.07 VP_K=1.01
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #98 bo] 928f7d26a94e: 172 flights in 16 s
+# 98 bo      J -0.8819 (dJ -0.0671)  W 0.560  f 0.985 f 0.426 f 0.737 r 0.423 r 0.587 r 0.239 w 0.941 w 0.530 w 0.607  SIG_PX=0.358 HUBER=0.633 OUT_PX=1.71 SIG_ACC=0.202 SIG_GYR=0.0733 BIAS_FLOOR_G=0.000538 BIAS_FLOOR_A=0.00544 DPF_SIG=2.01 DPF_ADAPT=3.75 VP_K=0.64
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+  [fast #99 bo] 0a9a91300041: 172 flights in 16 s
+# 99 bo      J -0.8608 (dJ -0.0460)  W 0.578  f 1.002 f 0.478 f 0.783 r 0.443 r 0.712 r 0.271 w 0.757 w 0.422 w 0.648  SIG_PX=0.362 HUBER=0.616 OUT_PX=1.73 SIG_ACC=0.192 SIG_GYR=0.0696 BIAS_FLOOR_G=0.000521 BIAS_FLOOR_A=0.00526 DPF_SIG=1.98 DPF_ADAPT=3.7 VP_K=0.7
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 5 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 8 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+/var/tmp/realism-94445/bo/venv/lib/python3.14/site-packages/sklearn/gaussian_process/kernels.py:455: ConvergenceWarning: The optimal value found for dimension 9 of parameter k1__k2__length_scale is close to the specified upper bound 50.0. Increasing the bound and calling fit again may find a better value.
+  warnings.warn(
+fast: 100 evaluations, 172 dev flights
+kernel: 1.57**2 * Matern(length_scale=[50, 1.13, 1.11, 0.924, 0.668, 50, 0.896, 0.809, 50, 50], nu=2.5) + WhiteKernel(noise_level=0.037)
+noise (ref + 5 tiny perturbations): J sd 0.0072, range -0.0172..+0.0000; GP white-noise sd 0.0219
+ref: J -0.8148  W 0.596  forest/rd 1.052 forest/s3 0.526 forest/s4 0.793 room/other 0.405 room/rd 0.608 room/s3 0.262 warehouse/rd 1.196 warehouse/s3 0.422 warehouse/s4 0.612
+GP posterior mean at ref: -0.0015 (sd 0.0070)
+best by posterior mean (dJ vs ref observation; exp(dJ)-1 = geometric-mean ATE change):
+  # 96 bo      post -0.0705 (sd 0.0047)  obs -0.0892  W 0.543 (-0.053)  SIG_PX=0.458 HUBER=0.574 OUT_PX=1.78 SIG_ACC=0.181 SIG_GYR=0.0687 BIAS_FLOOR_G=0.00109 BIAS_FLOOR_A=0.00521 DPF_SIG=1.93 DPF_ADAPT=7.65 VP_K=1.13
+  # 97 bo      post -0.0700 (sd 0.0052)  obs -0.1181  W 0.538 (-0.058)  SIG_PX=0.439 HUBER=0.598 OUT_PX=1.76 SIG_ACC=0.185 SIG_GYR=0.0682 BIAS_FLOOR_G=0.00101 BIAS_FLOOR_A=0.00541 DPF_SIG=1.96 DPF_ADAPT=6.07 VP_K=1.01
+  # 88 bo      post -0.0695 (sd 0.0046)  obs -0.0755  W 0.565 (-0.031)  SIG_PX=0.439 HUBER=0.572 OUT_PX=1.83 SIG_ACC=0.175 SIG_GYR=0.0664 BIAS_FLOOR_G=0.00121 BIAS_FLOOR_A=0.00539 DPF_SIG=1.93 DPF_ADAPT=6.58 VP_K=1.19
+  # 95 exploit post -0.0694 (sd 0.0045)  obs -0.0304  W 0.595 (-0.001)  SIG_PX=0.431 HUBER=0.557 OUT_PX=1.84 SIG_ACC=0.174 SIG_GYR=0.0686 BIAS_FLOOR_G=0.00126 BIAS_FLOOR_A=0.00507 DPF_SIG=1.93 DPF_ADAPT=7.13 VP_K=1.19
+  # 74 bo      post -0.0692 (sd 0.0049)  obs -0.0926  W 0.554 (-0.042)  SIG_PX=0.444 HUBER=0.561 OUT_PX=1.84 SIG_ACC=0.179 SIG_GYR=0.0694 BIAS_FLOOR_G=0.00123 BIAS_FLOOR_A=0.00532 DPF_SIG=1.99 DPF_ADAPT=8.09 VP_K=1.33
+  # 87 exploit post -0.0691 (sd 0.0048)  obs -0.0613  W 0.563 (-0.033)  SIG_PX=0.473 HUBER=0.594 OUT_PX=1.84 SIG_ACC=0.178 SIG_GYR=0.0678 BIAS_FLOOR_G=0.00116 BIAS_FLOOR_A=0.00534 DPF_SIG=1.97 DPF_ADAPT=9.67 VP_K=1.19
+  # 90 bo      post -0.0689 (sd 0.0051)  obs -0.0668  W 0.589 (-0.007)  SIG_PX=0.466 HUBER=0.544 OUT_PX=1.82 SIG_ACC=0.174 SIG_GYR=0.0659 BIAS_FLOOR_G=0.00111 BIAS_FLOOR_A=0.00526 DPF_SIG=1.93 DPF_ADAPT=8.53 VP_K=1.28
+  # 86 bo      post -0.0688 (sd 0.0050)  obs -0.0690  W 0.556 (-0.040)  SIG_PX=0.449 HUBER=0.564 OUT_PX=1.84 SIG_ACC=0.174 SIG_GYR=0.0659 BIAS_FLOOR_G=0.00118 BIAS_FLOOR_A=0.00526 DPF_SIG=1.93 DPF_ADAPT=8.76 VP_K=1.32
+  # 93 bo      post -0.0685 (sd 0.0059)  obs -0.0823  W 0.558 (-0.038)  SIG_PX=0.475 HUBER=0.574 OUT_PX=1.78 SIG_ACC=0.175 SIG_GYR=0.0652 BIAS_FLOOR_G=0.00109 BIAS_FLOOR_A=0.00538 DPF_SIG=1.9 DPF_ADAPT=8.44 VP_K=1.29
+  # 92 bo      post -0.0684 (sd 0.0052)  obs -0.0947  W 0.548 (-0.048)  SIG_PX=0.447 HUBER=0.608 OUT_PX=1.78 SIG_ACC=0.175 SIG_GYR=0.0674 BIAS_FLOOR_G=0.00132 BIAS_FLOOR_A=0.00562 DPF_SIG=1.89 DPF_ADAPT=8.25 VP_K=1.24
+best observed:
+  # 97 obs -0.1181 post -0.0700  W 0.538
+  # 60 obs -0.1022 post -0.0633  W 0.562
+  # 63 obs -0.1022 post -0.0633  W 0.562
+  # 92 obs -0.0947 post -0.0684  W 0.548
+  # 74 obs -0.0926 post -0.0692  W 0.554
+ARD length scales (unit cube; short = influential): SIG_PX 50.00 HUBER 1.13 OUT_PX 1.11 SIG_ACC 0.92 SIG_GYR 0.67 BIAS_FLOOR_G 50.00 BIAS_FLOOR_A 0.90 DPF_SIG 0.81 DPF_ADAPT 50.00 VP_K 50.00

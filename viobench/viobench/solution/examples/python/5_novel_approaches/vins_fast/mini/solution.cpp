@@ -15,6 +15,7 @@
 // double counting) unless MARG_KEEP=1.
 #include "viobench_abi.h"
 #include <cmath>
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -70,6 +71,18 @@
 #endif
 #ifndef MAX_FEATS
 #define MAX_FEATS 32             // live KLT tracks
+#endif
+#ifndef IMU_PAIR
+#define IMU_PAIR 0               // 1: scheduled pipeline preintegrates pairs of IMU samples (mean of the two, one step of both dt);
+                                 //   2: the second sample's accel rotated into the pair's first frame (first order) before the mean
+#endif
+#ifndef EDGE_FAST
+#define EDGE_FAST 0              // 1: edgelets: closed-form normal and 2x2 system from the template's tensor sums; LK with the SIMD
+#endif                           //   corner kernel (gn-weighted sum = nx * sum gx e + ny * sum gy e); same maths, other rounding
+#if EDGE_FAST
+#define LK_EDGE_FN lk_edge_fast
+#else
+#define LK_EDGE_FN lk_edge
 #endif
 #ifndef EDGE
 #define EDGE 0                   // 1: edgelets (PL-VINS / MLINE-VINS line features, SVO-style): points on edges tracked along the
@@ -181,6 +194,13 @@
 #endif
 #ifndef KF_PAR
 #define KF_PAR 0.03              // rad: second-newest frame is a keyframe if its median rotation-compensated parallax to the previous keyframe is above this
+#endif
+#ifndef KF_MAXGAP_SLOW
+#define KF_MAXGAP_SLOW 0         // >0: keyframe gap limit while the running RMS speed (v2_avg) is below KF_SLOW_V: slow flights
+                                 // get longer windows (more parallax); fast flights keep KF_MAXGAP
+#endif
+#ifndef KF_SLOW_V
+#define KF_SLOW_V 0.9            // m/s
 #endif
 #ifndef KF_MAXGAP
 #define KF_MAXGAP 10             // ... or it is this many frames after the previous keyframe
@@ -324,6 +344,9 @@
 #ifndef IMU_MID
 #define IMU_MID 0                // 1: midpoint IMU integration (mean of consecutive samples)
 #endif
+#ifndef MH_PIPE
+#define MH_PIPE 0                // 1: MANHATTAN votes also run in the scheduled pipeline (step_sched); 0 keeps older builds unchanged
+#endif
 #ifndef MANHATTAN
 #define MANHATTAN 0              // 1: Manhattan-world heading factor (from ../msckf) on slow flights, on the last keyframe
 #endif
@@ -378,8 +401,46 @@
 #ifndef MARG_FMAX
 #define MARG_FMAX 8           // most features marginalized with the oldest frame (bounds the cost of that frame)
 #endif
+#ifndef RS_COMP
+#define RS_COMP 0                // 1: rolling-shutter compensation: each observation is rotated to the frame's mid time by the
+                                 // gyro rate times its row's time offset RS_READOUT * (y / (H - 1) - 0.5) (top row read first)
+#endif
+#ifndef RS_READOUT
+#define RS_READOUT 0.020         // assumed sensor readout time (s); the task's config gives none
+#endif
+#ifndef NOISE_ADAPT
+#define NOISE_ADAPT 0            // >0: every NOISE_ADAPT frames estimate the image noise sigma (grey levels; median second
+                                 // difference on a sparse grid, EMA) and raise the corner / pretest / LK-residual thresholds
+#endif
+#ifndef NA_KS
+#define NA_KS 0.5f               // NOISE_ADAPT: corner threshold MIN_SCORE += NA_KS * max(0, sigma^2 - NA_S0^2)
+#endif
+#ifndef NA_KP
+#define NA_KP 1.0f               // NOISE_ADAPT: pretest threshold += NA_KP * max(0, sigma - NA_S0)
+#endif
+#ifndef NA_KR
+#define NA_KR 1.0f               // NOISE_ADAPT: LK residual limit MAX_RES += NA_KR * max(0, sigma - NA_S0)
+#endif
+#ifndef NA_S0
+#define NA_S0 2.5f               // NOISE_ADAPT: noise floor that is ignored (blur-only renders read <= 2.4 at p99)
+#endif
+#ifndef NA_KSIG
+#define NA_KSIG 0.0f             // NOISE_ADAPT: pixel sigma and outlier threshold x (1 + NA_KSIG * max(0, sigma - NA_S0))
+#endif
+#ifndef NA_FAST_ONLY
+#define NA_FAST_ONLY 0           // 1: NOISE_ADAPT thresholds only while the running RMS speed >= KF_SLOW_V (slow flights use KF_MAXGAP_SLOW)
+#endif
+#ifndef NA_WIN
+#define NA_WIN 40                // NOISE_ADAPT: sigma = minimum of the last NA_WIN estimates (40 x 4 frames = 8 s)
+#endif
 #ifndef DPF_ADAPT
 #define DPF_ADAPT 0              // >0: the depth prior's centre follows the log depth of well-triangulated marginalized features (1/DPF_ADAPT per feature)
+#endif
+#ifndef DPF_ADAPT_LO
+#define DPF_ADAPT_LO 1.2           // m: DPF_ADAPT keeps the prior's centre within [DPF_ADAPT_LO, DPF_ADAPT_HI]
+#endif
+#ifndef DPF_ADAPT_HI
+#define DPF_ADAPT_HI 4.0           // m (large scenes: warehouses and forests need 10-20 m)
 #endif
 #ifndef DPF_ADAPT_PAR
 #define DPF_ADAPT_PAR 0.1        // rad: triangulation angle needed for a feature to count
@@ -428,6 +489,12 @@
 #endif
 #ifndef SCATTER_FAST
 #define SCATTER_FAST 1           // 1: feature Hessian blocks scattered two columns at a time (bit-identical)
+#endif
+#ifndef FEAT_TRI
+#define FEAT_TRI 0               // 1 (FEAT_FAST): a feature's anchor-anchor and k-k blocks only on and below the diagonal (bit-identical)
+#endif
+#ifndef SCATTER_DIAG
+#define SCATTER_DIAG 0           // 1 (SCATTER_FAST): the diagonal 6x6 blocks too (lower triangle; bit-identical)
 #endif
 #ifndef SCHUR_FAST
 #define SCHUR_FAST 1             // 1: Schur rows of a 9-state elimination with all 9 updates in registers (bit-identical)
@@ -837,6 +904,39 @@ static void chol_solve(const double* L, int n, int ld, double* x) {   // x <- (L
     for (int i = n - 1; i >= 0; i--) { double s = x[i]; for (int k = i + 1; k < n; k++) s -= L[k * ld + i] * x[k]; x[i] = s / L[i * ld + i]; }
 }
 
+#ifndef CHOL_SOLVE_FAST
+#define CHOL_SOLVE_FAST 0        // 1: the GN step's triangular solves with SIMD rows: forward four rows per pass (dot4s), backward
+#endif                           //    row-oriented (x[..k) -= L[k][..k) x[k], four rows k per pass) instead of strided column sums
+static void chol_solve_fast(const double* L, int n, int ld, double* x) {   // x <- (L L^T)^-1 x, same maths as chol_solve
+    int i = 0;
+    for (; i + 4 <= n; i += 4) {   // rows i..i+3: dot products over [0, i) together, then the 4x4 triangle
+        double o[4]; dot4s<NX>(L + i * ld, x, i, o);
+        for (int t = 0; t < 4; t++) { const double* Lt = L + (i + t) * ld; double v = x[i + t] - o[t]; for (int u = 0; u < t; u++) v -= Lt[i + u] * x[i + u]; x[i + t] = v / Lt[i + t]; }
+    }
+    for (; i < n; i++) { const double* Li = L + i * ld; x[i] = (x[i] - dotv(Li, x, i)) / Li[i]; }
+    int k = n;
+    for (; k - 4 >= 0; k -= 4) {   // rows k-4..k-1: their 4x4 triangle, then x[0..k-4) -= sum_t L[k-4+t][..] x[k-4+t]
+        const int b = k - 4; const double* L0 = L + b * ld;
+        for (int t = 3; t >= 0; t--) { double v = x[b + t]; for (int u = t + 1; u < 4; u++) v -= L0[u * ld + b + t] * x[b + u]; x[b + t] = v / L0[t * ld + b + t]; }
+        int c = 0;
+#ifdef __wasm_simd128__
+        const v128_t Y0 = wasm_f64x2_splat(x[b]), Y1 = wasm_f64x2_splat(x[b + 1]), Y2 = wasm_f64x2_splat(x[b + 2]), Y3 = wasm_f64x2_splat(x[b + 3]);
+        for (; c + 2 <= b; c += 2) {
+            v128_t v = wasm_v128_load(x + c);
+            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + c), Y0));
+            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + ld + c), Y1));
+            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + 2 * ld + c), Y2));
+            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + 3 * ld + c), Y3));
+            wasm_v128_store(x + c, v);
+        }
+#endif
+        for (; c < b; c++) x[c] = (((x[c] - L0[c] * x[b]) - L0[ld + c] * x[b + 1]) - L0[2 * ld + c] * x[b + 2]) - L0[3 * ld + c] * x[b + 3];
+    }
+    for (int r = k - 1; r >= 0; r--) {   // the first k rows (k < 4)
+        double v = x[r]; for (int u = r + 1; u < k; u++) v -= L[u * ld + r] * x[u]; x[r] = v / L[r * ld + r];
+    }
+}
+
 // H x = b with H (lower triangle, stride ld) Jacobi-scaled, factored in single precision, then REFINE steps of
 // iterative refinement in double. H is left unchanged. false if the float factorization fails.
 #ifndef REFINE
@@ -881,6 +981,49 @@ static int W = 320, H = 240;
 static double fx = 120, fy = 120, cx = 159.5, cy = 119.5;
 static M3 Rci; static double tci[3];
 static const uint8_t* img = nullptr;
+#if NOISE_ADAPT
+static float na_sigma = -1.0f, na_dms = 0.0f, na_dpt = 0.0f, na_dmr = 0.0f, na_hist[NA_WIN]; static int na_n = 0; static double na_sigf = 1.0;
+static bool na_on = true;
+#define NA_SIGF (na_on ? na_sigf : 1.0)
+#define NA_DMS (na_on ? na_dms : 0.0f)
+#define NA_DPT (na_on ? na_dpt : 0.0f)
+#define NA_DMR (na_on ? na_dmr : 0.0f)
+static void noise_update() {
+    // sigma from the flattest 20 % of a 20 x 15 grid (smallest 2-px gradient |dx| + |dy|): median of the 1-px second
+    // difference |2p - left - right| there; white noise: median = 0.6745 * sqrt(6) sigma. Texture-rich renders read ~0-1.2,
+    // sensor noise 2-20 grey levels (other estimators mistake fine texture for noise).
+    int key[300], n = 0;
+    const int W3 = 3 * W;
+    for (int gy = 0; gy < 15; gy++) {
+        const int y = 8 + gy * (H - 16) / 14;
+        for (int gx = 0; gx < 20; gx++) {
+            const int x = 8 + gx * (W - 16) / 19;
+            const uint8_t* q = img + (y * W + x) * 3 + 1;
+            int d = 2 * (int)q[0] - (int)q[-3] - (int)q[3]; d = d < 0 ? -d : d;
+            int gxv = (int)q[6] - (int)q[-6], gyv = (int)q[2 * W3] - (int)q[-2 * W3];
+            const int g = (gxv < 0 ? -gxv : gxv) + (gyv < 0 ? -gyv : gyv);
+            key[n++] = (g << 10) | (d < 1023 ? d : 1023);
+        }
+    }
+    const int m = n / 5;
+    std::nth_element(key, key + m, key + n);
+    for (int i = 0; i < m; i++) key[i] &= 1023;
+    std::nth_element(key, key + m / 2, key + m);
+    // view-dependent texture can read as noise for a few seconds; sensor noise persists: sigma = minimum of the last NA_WIN
+    // estimates, and no adaptation before NA_WIN / 4 estimates exist
+    na_hist[na_n % NA_WIN] = (float)key[m / 2] * (1.0f / 1.652f); na_n++;
+    float s = 1e9f; const int k = na_n < NA_WIN ? na_n : NA_WIN;
+    for (int i = 0; i < k; i++) s = na_hist[i] < s ? na_hist[i] : s;
+    na_sigma = na_n >= NA_WIN / 4 ? s : 0.0f;
+    const float e = std::max(0.0f, na_sigma - NA_S0), e2 = std::max(0.0f, na_sigma * na_sigma - NA_S0 * NA_S0);
+    na_dms = NA_KS * e2; na_dpt = NA_KP * e; na_dmr = NA_KR * e; na_sigf = 1.0 + NA_KSIG * e;
+}
+#else
+#define NA_DMS 0.0f
+#define NA_DPT 0
+#define NA_DMR 0.0f
+#define NA_SIGF 1.0
+#endif
 
 #ifndef MAP_OBS_MAX
 #define MAP_OBS_MAX 4
@@ -920,22 +1063,69 @@ static double lp_w[18], lp_m[9] = {1, 1, 0, 1, 1, 1, 1, 1, 1}; static bool lp_in
 #define BFG_ (BIAS_FLOOR_G * lp_m[8])
 #define BFA_ (BIAS_FLOOR_A * lp_m[8])
 #else
-#define SIGPX_ SIG_PX
+#define SIGPX_ (SIG_PX * NA_SIGF)
 #define DPFSIG_ DPF_SIG
 #define ZVSIG_ ZV_SIG
-#define OUTPX_ OUT_PX
+#define OUTPX_ (OUT_PX * NA_SIGF)
 #define VPK_ VP_K
 #define VPMIN_ VP_MIN
 #define BFG_ BIAS_FLOOR_G
 #define BFA_ BIAS_FLOOR_A
 #endif
 static double imu_prev[6]; static bool imu_prev_ok = false;
-static double dpf_lz0 = 0.0;   // ln of the depth prior's centre (DPF_Z0, or adapted: DPF_ADAPT)
+static double dpf_lz0 = 0.0;
+#ifndef FLOOR_DPF
+#define FLOOR_DPF 0              // 1: floor-plane depth prior for corners looking down (see floor_depth_set)
+#endif
+#ifndef FL_SMIN
+#define FL_SMIN 0.2              // cos: ray at least this far below the horizon (about 12 deg)
+#endif
+#ifndef FL_SIG
+#define FL_SIG 1.0               // sigma of ln depth for floor-prior corners
+#endif
+#ifndef FL_PAR
+#define FL_PAR 0.08              // rad: triangulation angle needed to learn the floor from a feature
+#endif
+#ifndef FL_BAND
+#define FL_BAND 0.4              // m: points higher than the floor by more than this are not floor
+#endif
+#ifndef FL_N
+#define FL_N 10                  // averaging length of the floor height
+#endif
+#ifndef FL_HMIN
+#define FL_HMIN 0.2              // m: below this camera height the floor prior is not used
+#endif
+#ifndef FL_EDGE
+#define FL_EDGE 0                // 1: edgelets use the floor prior too
+#endif
+static double fl_f0 = 0.0; static bool fl_ok = false;
+#ifndef DPF_SIG_GROW
+#define DPF_SIG_GROW 0.0         // >0: the log-depth prior widens as its (adapted) centre grows past DPF_Z0: sigma x (1 + GROW ln(centre / DPF_Z0))
+#endif
+static inline double dpf_sig_eff() { const double ex = dpf_lz0 - std::log(DPF_Z0); return DPFSIG_ * (1.0 + DPF_SIG_GROW * (ex > 0 ? ex : 0.0)); }   // ln of the depth prior's centre (DPF_Z0, or adapted: DPF_ADAPT)
 static double ie_a2 = 0, ie_g2 = 0, ie_prev[6]; static long ie_n = 0; static bool ie_have = false, ie_bias_done = false;
 static double depth_avg = 2.5, v2_avg = 0.25;
 static int n_resets = 0, last_reset_frame = -100000;
 static long st_cells = 0, st_tri = 0, st_det = 0, st_cfull = 0;
 static long st_opt = 0, st_out = 0, st_marg = 0, st_drop = 0, st_fail = 0;
+#if defined(PIPE_FXM) && PIPE_FXM && !defined(FUEL_CNT)
+#define FUEL_CNT 1
+#endif
+#ifndef FUEL_CNT
+#define FUEL_CNT 0               // 1: count variable work (LK iterations, map scans) for the scheduler's fixed-work model / host logs
+#endif
+static long fc_lk = 0, fc_lke = 0, fc_trk = 0, fc_mscan = 0, fc_mvis = 0, fc_mchk = 0, fc_mcand = 0, fc_cut = 0, fc_tri = 0, fc_fu = 0, fc_fm2 = 0, fc_fe = 0;
+#define FC(x) do { if (FUEL_CNT) (x)++; } while (0)
+#ifndef PROF_MARK
+#define PROF_MARK 0              // 1: fuel profile marks (imports prof.mark; for fuelprof.py --marks only)
+#endif
+#if PROF_MARK && defined(__wasm__)
+extern "C" __attribute__((import_module("prof"), import_name("mark"))) void prof_mark(int);
+#define PM(i) prof_mark(i)
+#else
+#define PM(i) do {} while (0)
+#endif
+#define PM2(i) do { if (PROF_MARK >= 2) PM(i); } while (0)
 
 struct WF {   // window feature
     bool used; int live;          // live track index or -1
@@ -944,13 +1134,13 @@ struct WF {   // window feature
     bool edge; float enu[WIN + 1], env[WIN + 1];   // edgelet: unit normal (pixels) of each observation
 #endif
     double lam; bool lam_ok;
-#if NN_DEPTH
+#if NN_DEPTH || FLOOR_DPF
     double dmu, dsig;   // learned depth prior: ln-depth centre (anchor camera) and sigma
 #define DPF_LZ(F) ((F).dmu)
 #define DPF_S(F) ((F).dsig)
 #else
 #define DPF_LZ(F) dpf_lz0
-#define DPF_S(F) DPFSIG_
+#define DPF_S(F) (DPF_SIG_GROW > 0 ? dpf_sig_eff() : DPFSIG_)
 #endif
 #ifndef __wasm__
     long uid;   // VINS_DLOG: feature id in the depth-prior training log
@@ -1099,6 +1289,21 @@ static bool cut_template(Feat& f) {
 #endif
 #if EDGE
     if (f.edge) {   // normal = gradient direction (largest eigenvector of the structure tensor); 1-D LK along it
+#if EDGE_FAST
+        {   // same quantities in closed form: cos/sin of half the angle; sums of gn = nx gx + ny gy from the tensor sums
+            const double am = a - d, r = std::sqrt(am * am + 4 * b * b);
+            const double c2 = r > 0 ? am / r : 1.0;
+            const double nx = std::sqrt(0.5 * (1 + c2) > 0 ? 0.5 * (1 + c2) : 0.0), nyy = 0.5 * (1 - c2) > 0 ? 0.5 * (1 - c2) : 0.0;
+            const double ny = b >= 0 ? std::sqrt(nyy) : -std::sqrt(nyy);
+            const double lmax = 0.5 * (a + d) + 0.5 * r;
+            if (!(lmax > 4.0)) return false;
+            f.enx = (float)nx; f.eny = (float)ny;
+            const double hn = nx * nx * a + 2 * nx * ny * b + ny * ny * d, ho = nx * c + ny * e;
+            const double N = S * S, det = hn * N - ho * ho; if (!(det > 1e-9)) return false;
+            f.Hn[0] = (float)(N / det); f.Hn[1] = (float)(-ho / det); f.Hn[2] = (float)(hn / det);
+            return true;
+        }
+#endif
         const double th = 0.5 * std::atan2(2 * b, a - d);
         const double nx = std::cos(th), ny = std::sin(th);
         const double lmax = 0.5 * (a + d) + std::sqrt(0.25 * (a - d) * (a - d) + b * b);
@@ -1122,7 +1327,7 @@ static float lk_edge(const Feat& f, float& x, float& y, float& off, int iters) {
     const int S = 2 * PR + 1;
     const float* t = f.tf; const float* gn = f.gn; const float* Hn = f.Hn;
     float res = 0;
-    for (int it = 0; it < iters; it++) {
+    for (int it = 0; it < iters; it++) { FC(fc_lke);
         const float x0 = x - PR, y0 = y - PR;
         if (!inside(x0, y0, 1) || !inside(x0 + 2 * PR, y0 + 2 * PR, 1)) return -1;
         const int ix = (int)x0, iy = (int)y0; const float ax = x0 - ix, ay = y0 - iy;
@@ -1177,7 +1382,7 @@ static float lk_fast(const Feat& f, float& x, float& y, float& off, int iters) {
     const float* Hi = f.Hf;
     float res = 0;
     alignas(16) float g[8][12]; int gix = -1 << 30, giy = 0;
-    for (int it = 0; it < iters; it++) {
+    for (int it = 0; it < iters; it++) { FC(fc_lk);
         const float x0 = x - 3, y0 = y - 3;
         if (!inside(x0, y0, 1) || !inside(x0 + 6, y0 + 6, 1)) return -1;
         const int ix = (int)x0, iy = (int)y0; const float ax = x0 - ix, ay = y0 - iy;
@@ -1239,6 +1444,75 @@ static float lk_fast(const Feat& f, float& x, float& y, float& off, int iters) {
     return res / 49;
 }
 
+#if EDGE && EDGE_FAST && (TPL_FAST < 2 || !LK_FAST || PR != 3)
+#error EDGE_FAST needs TPL_FAST >= 2, LK_FAST, PR 3 (padded template rows)
+#endif
+#if EDGE && EDGE_FAST
+static float lk_edge_fast(const Feat& f, float& x, float& y, float& off, int iters) {   // EDGE_FAST: lk_fast sums, 1-D update along the normal
+    float res = 0;
+    alignas(16) float g[8][12]; int gix = -1 << 30, giy = 0;
+    for (int it = 0; it < iters; it++) { FC(fc_lke);
+        const float x0 = x - 3, y0 = y - 3;
+        if (!inside(x0, y0, 1) || !inside(x0 + 6, y0 + 6, 1)) return -1;
+        const int ix = (int)x0, iy = (int)y0; const float ax = x0 - ix, ay = y0 - iy;
+        const float w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay;
+        const uint8_t* base = img + (iy * W + ix) * 3 + 1;
+        float bx, by, bo;
+#ifdef __wasm_simd128__
+        if (ix != gix || iy != giy) { gix = ix; giy = iy;   // the converted patch is reused while the integer position stays
+        for (int j = 0; j < 8; j++) {
+            const uint8_t* p = base + j * 3 * W;
+            const v128_t lo = wasm_v128_load(p), hi = wasm_v128_load(p + 16);
+            const v128_t sg = wasm_i8x16_shuffle(lo, hi, 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 0, 0, 0, 0, 0);
+            const v128_t h0 = wasm_u16x8_extend_low_u8x16(sg), h1 = wasm_u16x8_extend_high_u8x16(sg);
+            wasm_v128_store(g[j], wasm_f32x4_convert_u32x4(wasm_u32x4_extend_low_u16x8(h0)));
+            wasm_v128_store(g[j] + 4, wasm_f32x4_convert_u32x4(wasm_u32x4_extend_high_u16x8(h0)));
+            wasm_v128_store(g[j] + 8, wasm_f32x4_convert_u32x4(wasm_u32x4_extend_low_u16x8(h1)));
+        }
+        }
+        const v128_t W00 = wasm_f32x4_splat(w00), W10 = wasm_f32x4_splat(w10), W01 = wasm_f32x4_splat(w01), W11 = wasm_f32x4_splat(w11), OFF = wasm_f32x4_splat(off);
+        const v128_t M = wasm_f32x4_make(1, 1, 1, 0);
+        v128_t BX0 = wasm_f32x4_splat(0), BY0 = BX0, BO0 = BX0, RS0 = BX0, BX1 = BX0, BY1 = BX0, BO1 = BX0, RS1 = BX0;
+        for (int j = 0; j < 7; j++) {
+            const float* g0 = g[j]; const float* g1 = g[j + 1];
+            v128_t e = wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(W00, wasm_v128_load(g0)), wasm_f32x4_mul(W10, wasm_v128_load(g0 + 1))),
+                                                     wasm_f32x4_mul(W01, wasm_v128_load(g1))), wasm_f32x4_mul(W11, wasm_v128_load(g1 + 1)));
+            e = wasm_f32x4_sub(wasm_f32x4_sub(e, wasm_v128_load(f.t8 + 8 * j)), OFF);
+            BX0 = wasm_f32x4_add(BX0, wasm_f32x4_mul(wasm_v128_load(f.gx8 + 8 * j), e));
+            BY0 = wasm_f32x4_add(BY0, wasm_f32x4_mul(wasm_v128_load(f.gy8 + 8 * j), e));
+            BO0 = wasm_f32x4_sub(BO0, e); RS0 = wasm_f32x4_add(RS0, wasm_f32x4_abs(e));
+            v128_t e1 = wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_add(wasm_f32x4_mul(W00, wasm_v128_load(g0 + 4)), wasm_f32x4_mul(W10, wasm_v128_load(g0 + 5))),
+                                                      wasm_f32x4_mul(W01, wasm_v128_load(g1 + 4))), wasm_f32x4_mul(W11, wasm_v128_load(g1 + 5)));
+            e1 = wasm_f32x4_mul(wasm_f32x4_sub(wasm_f32x4_sub(e1, wasm_v128_load(f.t8 + 8 * j + 4)), OFF), M);
+            BX1 = wasm_f32x4_add(BX1, wasm_f32x4_mul(wasm_v128_load(f.gx8 + 8 * j + 4), e1));
+            BY1 = wasm_f32x4_add(BY1, wasm_f32x4_mul(wasm_v128_load(f.gy8 + 8 * j + 4), e1));
+            BO1 = wasm_f32x4_sub(BO1, e1); RS1 = wasm_f32x4_add(RS1, wasm_f32x4_abs(e1));
+        }
+        auto hsum = [](v128_t a, v128_t b) { const v128_t c = wasm_f32x4_add(a, b);
+            return (wasm_f32x4_extract_lane(c, 0) + wasm_f32x4_extract_lane(c, 1)) + (wasm_f32x4_extract_lane(c, 2) + wasm_f32x4_extract_lane(c, 3)); };
+        bx = hsum(BX0, BX1); by = hsum(BY0, BY1); bo = hsum(BO0, BO1); res = hsum(RS0, RS1);
+#else
+        for (int j = 0; j < 8; j++) { const uint8_t* p = base + j * 3 * W; for (int i = 0; i < 9; i++) g[j][i] = (float)p[3 * i]; }
+        float BX[8] = {0}, BY[8] = {0}, BO[8] = {0}, RS[8] = {0};
+        for (int j = 0; j < 7; j++) for (int l = 0; l < 8; l++) {
+            const float* g0 = g[j]; const float* g1 = g[j + 1];
+            float e = ((w00 * g0[l] + w10 * g0[l + 1]) + w01 * g1[l]) + w11 * g1[l + 1];
+            e = (e - f.t8[8 * j + l]) - off;
+            if (l == 7) e = e * 0.0f;
+            BX[l] = BX[l] + f.gx8[8 * j + l] * e; BY[l] = BY[l] + f.gy8[8 * j + l] * e; BO[l] = BO[l] - e; RS[l] = RS[l] + std::fabs(e);
+        }
+        auto hsum = [](const float* a) { const float c0 = a[0] + a[4], c1 = a[1] + a[5], c2 = a[2] + a[6], c3 = a[3] + a[7]; return (c0 + c1) + (c2 + c3); };
+        bx = hsum(BX); by = hsum(BY); bo = hsum(BO); res = hsum(RS);
+#endif
+        const float bn = f.enx * bx + f.eny * by;
+        const float ds = -(f.Hn[0] * bn + f.Hn[1] * bo), doff = -(f.Hn[1] * bn + f.Hn[2] * bo);
+        x += ds * f.enx; y += ds * f.eny; off += doff;
+        if (ds * ds < LK_EPS2) break;
+    }
+    return res / 49;
+}
+
+#endif
 // camera-frame velocity guess from this frame's derotated flow (as ../msckf)
 static bool visual_velocity(double dt, double* vc) {
     if (nflow < 8 || dt <= 0) return false;
@@ -1288,6 +1562,7 @@ static void track(const M3& Rcc) {
     nflow = 0;
     for (int i = 0; i < FEAT_N; i++) {
         Feat& f = feats[i]; if (!f.active) continue;
+        FC(fc_trk);
         double b[3] = {(f.x - cx) / fx, (f.y - cy) / fy, 1}, q[3]; mv(Rcc, b, q);
         bool ok = q[2] >= 0.1;
         float px = 0, py = 0, x = 0, y = 0;
@@ -1298,20 +1573,22 @@ static void track(const M3& Rcc) {
             if (MAH_PRED == 1 && hp) { x = qx; y = qy; }
             if (!inside(x, y, 4 * PR + 4)) { x = px; y = py; }
 #if EDGE
-            float r = f.edge ? lk_edge(f, x, y, off, LK_FINE) : ((LK_FAST && PR == 3) ? lk_fast(f, x, y, off, LK_FINE) : lk(f, x, y, off, LK_FINE));
+            PM2(f.edge ? 41 : 40);
+            float r = f.edge ? LK_EDGE_FN(f, x, y, off, LK_FINE) : ((LK_FAST && PR == 3) ? lk_fast(f, x, y, off, LK_FINE) : lk(f, x, y, off, LK_FINE));
+            PM2(42);
 #else
             float r = (LK_FAST && PR == 3) ? lk_fast(f, x, y, off, LK_FINE) : lk(f, x, y, off, LK_FINE);
 #endif
             if (MAH_PRED == 2 && hp && (r < 0 || std::fabs(x - qx) + std::fabs(y - qy) > MAH_PRED_PX)) {   // second start at the prediction; keep the better fit
                 float x2 = qx, y2 = qy, off2 = 0;
 #if EDGE
-                const float r2 = f.edge ? lk_edge(f, x2, y2, off2, LK_FINE) : ((LK_FAST && PR == 3) ? lk_fast(f, x2, y2, off2, LK_FINE) : lk(f, x2, y2, off2, LK_FINE));
+                const float r2 = f.edge ? LK_EDGE_FN(f, x2, y2, off2, LK_FINE) : ((LK_FAST && PR == 3) ? lk_fast(f, x2, y2, off2, LK_FINE) : lk(f, x2, y2, off2, LK_FINE));
 #else
                 const float r2 = (LK_FAST && PR == 3) ? lk_fast(f, x2, y2, off2, LK_FINE) : lk(f, x2, y2, off2, LK_FINE);
 #endif
                 if (r2 >= 0 && (r < 0 || r2 < MAH_PRED_K * r)) { x = x2; y = y2; off = off2; r = r2; }
             }
-            ok = r >= 0 && r <= MAX_RES; f.lkr = r;
+            ok = r >= 0 && r <= MAX_RES + NA_DMR; f.lkr = r;
         }
         if (!ok) { f.active = false; if (f.wf >= 0) wf[f.wf].live = -1; f.wf = -1; continue; }
         f.fdx = 0.7f * (x - px); f.fdy = 0.7f * (y - py);
@@ -1416,6 +1693,30 @@ static void nn_depth_set(WF& F, const Feat& f) {
     if (NN_HET) { if (ls < -3) ls = -3; if (ls > 1) ls = 1; F.dsig = NN_SIG * std::exp(ls) / 0.39; } else F.dsig = NN_SIG;
 }
 #endif
+#if FLOOR_DPF
+// Floor-plane depth prior (ov_plane / Kimera-style structure as a prior): a corner whose ray points below the horizon
+// by more than FL_SMIN gets the depth at which that ray meets the floor plane, floor = fl_f0 along gravity (learned from
+// well-triangulated downward features at marginalization); other corners keep the (adaptive) global prior.
+static void cam_pose(int k, M3& Rwc, double* pwc);
+static void floor_depth_set(WF& F, const Feat& f) {
+    F.dmu = dpf_lz0; F.dsig = DPFSIG_;
+#if EDGE
+    if (f.edge && !FL_EDGE) return;
+#endif
+    if (!fl_ok || nfr < 1) return;
+    const double bc[3] = {(f.x - cx) / fx, (f.y - cy) / fy, 1}; double bi[3], bw[3]; mtv(Rci, bc, bi); mv(fr[nfr - 1].R, bi, bw);
+    const double ng = std::sqrt(gw[0] * gw[0] + gw[1] * gw[1] + gw[2] * gw[2]), nb = std::sqrt(bw[0] * bw[0] + bw[1] * bw[1] + bw[2] * bw[2]);
+    if (!(ng > 0) || !(nb > 0)) return;
+    const double se = (bw[0] * gw[0] + bw[1] * gw[1] + bw[2] * gw[2]) / (ng * nb);
+    if (se < FL_SMIN) return;
+    M3 Rw; double pc[3]; cam_pose(nfr - 1, Rw, pc);
+    const double h = fl_f0 - (pc[0] * gw[0] + pc[1] * gw[1] + pc[2] * gw[2]) / ng;   // camera height above the floor
+    if (h < FL_HMIN) return;
+    double z = h / se / nb;                                                              // distance along the ray -> z-depth
+    if (z < MIN_DEPTH) z = MIN_DEPTH; if (z > MAX_DEPTH) z = MAX_DEPTH;
+    F.dmu = std::log(z); F.dsig = FL_SIG;
+}
+#endif
 static int wf_alloc(int live) {
     for (int w = 0; w < MAX_WF; w++) if (!wf[w].used) { WF& F = wf[w]; F.used = true; F.live = live; F.nobs = 0; F.lam_ok = false; F.lam = 0;
 #if EDGE
@@ -1426,6 +1727,8 @@ static int wf_alloc(int live) {
 #endif
 #if NN_DEPTH
         if (live >= 0) nn_depth_set(F, feats[live]); else { F.dmu = dpf_lz0; F.dsig = DPF_SIG; }
+#elif FLOOR_DPF
+        if (live >= 0) floor_depth_set(F, feats[live]); else { F.dmu = dpf_lz0; F.dsig = DPFSIG_; }
 #endif
         return w; }
     return -1;
@@ -1433,6 +1736,14 @@ static int wf_alloc(int live) {
 static void wf_add_obs(int w, const Feat& f) {
     WF& F = wf[w]; if (F.nobs >= WIN + 1) return;
     F.ser[F.nobs] = frame_no; F.u[F.nobs] = (float)((f.x - cx) / fx); F.v[F.nobs] = (float)((f.y - cy) / fy); F.q[F.nobs] = f.lkr;
+#if RS_COMP
+    {   // b_mid = exp(w d) b_row ~ b + (w d) x b, w = gyro in camera axes
+        double w[3]; mv(Rci, w_last, w); const double d = RS_READOUT * ((double)f.y / (H - 1) - 0.5);
+        const double p0 = w[0] * d, p1 = w[1] * d, p2 = w[2] * d, b0 = F.u[F.nobs], b1 = F.v[F.nobs];
+        const double c0 = b0 + (p1 - p2 * b1), c1 = b1 + (p2 * b0 - p0), c2 = 1.0 + (p0 * b1 - p1 * b0);
+        F.u[F.nobs] = (float)(c0 / c2); F.v[F.nobs] = (float)(c1 / c2);
+    }
+#endif
 #ifndef __wasm__
     dlog_obs(F, f);
 #endif
@@ -1509,13 +1820,13 @@ static void detect() {
                     if (g > mx) mx = g;
                 }
             }
-            if (mx < ((MS_LOW_N > 0 && nact < MS_LOW_N) ? PRETEST_LOW : PRETEST)) {
+            if (mx < ((MS_LOW_N > 0 && nact < MS_LOW_N) ? PRETEST_LOW : PRETEST) + NA_DPT) {
                 if (!(edge_ok0 && nedge < EDGE_MAX && mx >= EDGE_PRETEST)) { cool[cell] = frame_no + COOL; continue; }
                 edge_only = true;
             }
         }
         if (PIPE_SCHED) st_cfull++;
-        float best = edge_only ? 1e30f : ((MS_LOW_N > 0 && nact < MS_LOW_N) ? MIN_SCORE_LOW : MIN_SCORE); int bx = -1, by = -1;
+        float best = edge_only ? 1e30f : ((MS_LOW_N > 0 && nact < MS_LOW_N) ? MIN_SCORE_LOW : MIN_SCORE) + NA_DMS; int bx = -1, by = -1;
         float ebest = EDGE_MIN; int ex = -1, ey = -1;
         for (int y = y0 + DET_STEP / 2; y < y0 + chh; y += DET_STEP) for (int x = x0 + DET_STEP / 2; x < x0 + cw; x += DET_STEP) {
             if (x < 2 * PR + 6 || y < 2 * PR + 6 || x >= W - 2 * PR - 7 || y >= H - 2 * PR - 7) continue;
@@ -1836,6 +2147,52 @@ static void base_prior(int n) {
     }
 #endif
 }
+#ifndef BASE_SPLIT
+#define BASE_SPLIT 0             // > 0 (PIPE_SCHED, BASE_FUSE): the prior copy (system build and marginalization build) runs in this many
+#endif                           //   row chunks of about equal cost (same operations in the same order: bit-identical)
+#if BASE_SPLIT && BASE_FUSE
+static double bp_d[NX];
+static void base_prior_rows(int n, int i0, int i1) {
+    if (i0 == 0) { prior_dx(bp_d); vzero(gs, n); }
+    const double* d = bp_d;
+    for (int i = i0; i < i1; i++) {
+        const double* hp = Hp + i * NX; double* h = Hs + i * NX; const int m = i + 1;
+        const v128_t DI = wasm_f64x2_splat(d[i]);
+        v128_t s0 = wasm_f64x2_splat(0.0), s1 = s0; int k = 0;
+        if (want_H) {
+            for (; k + 4 <= m; k += 4) {
+                const v128_t a0 = wasm_v128_load(hp + k), a1 = wasm_v128_load(hp + k + 2);
+                wasm_v128_store(h + k, a0); wasm_v128_store(h + k + 2, a1);
+                s0 = wasm_f64x2_add(s0, wasm_f64x2_mul(a0, wasm_v128_load(d + k)));
+                s1 = wasm_f64x2_add(s1, wasm_f64x2_mul(a1, wasm_v128_load(d + k + 2)));
+                if (k + 4 <= i) { wasm_v128_store(gs + k, wasm_f64x2_add(wasm_v128_load(gs + k), wasm_f64x2_mul(a0, DI)));
+                                  wasm_v128_store(gs + k + 2, wasm_f64x2_add(wasm_v128_load(gs + k + 2), wasm_f64x2_mul(a1, DI))); }
+                else { for (int j = k; j < i; j++) gs[j] += hp[j] * d[i]; }
+            }
+        } else {
+            for (; k + 4 <= m; k += 4) {
+                const v128_t a0 = wasm_v128_load(hp + k), a1 = wasm_v128_load(hp + k + 2);
+                s0 = wasm_f64x2_add(s0, wasm_f64x2_mul(a0, wasm_v128_load(d + k)));
+                s1 = wasm_f64x2_add(s1, wasm_f64x2_mul(a1, wasm_v128_load(d + k + 2)));
+                if (k + 4 <= i) { wasm_v128_store(gs + k, wasm_f64x2_add(wasm_v128_load(gs + k), wasm_f64x2_mul(a0, DI)));
+                                  wasm_v128_store(gs + k + 2, wasm_f64x2_add(wasm_v128_load(gs + k + 2), wasm_f64x2_mul(a1, DI))); }
+                else { for (int j = k; j < i; j++) gs[j] += hp[j] * d[i]; }
+            }
+        }
+        const int k4 = k;
+        if (k + 2 <= m) { s0 = wasm_f64x2_add(s0, wasm_f64x2_mul(wasm_v128_load(hp + k), wasm_v128_load(d + k))); k += 2; }
+        double r = (wasm_f64x2_extract_lane(s0, 0) + wasm_f64x2_extract_lane(s1, 0)) + (wasm_f64x2_extract_lane(s0, 1) + wasm_f64x2_extract_lane(s1, 1));
+        for (; k < m; k++) r += hp[k] * d[k];
+        for (int j = k4; j < i; j++) gs[j] += hp[j] * d[i];
+        if (want_H) { for (int j = k4; j < m; j++) h[j] = hp[j]; if (!NO_UPPER0) vzero(h + m, n - m); } else vzero(h, n);
+        gs[i] += gp[i] + r;
+    }
+}
+static int bp_end(int n, int i0) {   // end row of the chunk starting at i0 (chunk k ends at n sqrt((k + 1) / BASE_SPLIT))
+    for (int k = 1; k <= BASE_SPLIT; k++) { int e = (int)(n * std::sqrt((double)k / BASE_SPLIT) + 0.5); if (e > n) e = n; if (e > i0) return e; }
+    return n;
+}
+#endif
 static void add_prior() {
     const int n = NSYS();
     static double d[NX]; prior_dx(d);
@@ -1853,10 +2210,122 @@ static bool dbg_cap = false; static double dbg_r[15], dbg_J[15][32];
 static double imu_cost = 0;
 static void add_imu_full(int k);
 #if SHARED_BIAS
+#ifndef IMU_FAST
+#define IMU_FAST 0               // 1 (SHARED_BIAS): IMU factor with a row-major Jacobian, its sparsity and SIMD pairs (add_imu_fast)
+#endif
+#if IMU_FAST && SHARED_BIAS && defined(__wasm_simd128__)
+// IMU_FAST: the same factor with the Jacobian stored by rows (9 x 26, J[a][c]) and its sparsity used: every pair of columns
+// (c, c+1) is nonzero only in a contiguous row range (skr0/skr1), every single column in rows ir0..ir1. M = Omega J by row
+// pairs, H = J^T M by column pairs of M (two Hessian entries per SIMD multiply), g = M^T r. Same maths as add_imu; sums in
+// another order (rounding-level differences).
+constexpr int imc_r0(int c) { return c < 3 ? 0 : c < 9 ? 3 : c < 12 ? 0 : c < 15 ? 3 : c < 18 ? 6 : c < 21 ? 0 : 3; }
+constexpr int imc_r1(int c) { return c < 3 ? 9 : c < 6 ? 6 : c < 9 ? 9 : c < 12 ? 3 : c < 15 ? 6 : 9; }
+constexpr int imf_r0(int q) { return imc_r0(2 * q) < imc_r0(2 * q + 1) ? imc_r0(2 * q) : imc_r0(2 * q + 1); }
+constexpr int imf_r1(int q) { return imc_r1(2 * q) > imc_r1(2 * q + 1) ? imc_r1(2 * q) : imc_r1(2 * q + 1); }
+// M[a][2q..2q+1] = sum over the pair's nonzero rows b of Omega[a][b] J[b][2q..2q+1] (OS: splats of row a of Omega)
+template <int Q> static inline void imf_mrow(const v128_t* OS, const double (*J)[26], double* Ma) {
+    if constexpr (Q < 13) {
+        v128_t s = wasm_f64x2_mul(OS[imf_r0(Q)], wasm_v128_load(&J[imf_r0(Q)][2 * Q]));
+#pragma clang loop unroll(full)
+        for (int b = imf_r0(Q) + 1; b < imf_r1(Q); b++) s = wasm_f64x2_add(s, wasm_f64x2_mul(OS[b], wasm_v128_load(&J[b][2 * Q])));
+        wasm_v128_store(Ma + 2 * Q, s);
+        imf_mrow<Q + 1>(OS, J, Ma);
+    }
+}
+// H row c (J column c) against M column pairs (d, d+1), d <= c, added into Hs
+template <int C> static inline void imf_hrow(const double (*J)[26], const double (*M)[26], int F0) {
+    if constexpr (C < 26) {
+        constexpr int a0 = imc_r0(C), a1 = imc_r1(C), nq = (C >> 1) + 1;
+        v128_t S[9];
+#pragma clang loop unroll(full)
+        for (int a = a0; a < a1; a++) S[a] = wasm_f64x2_splat(J[a][C]);
+        alignas(16) double h[26];
+#pragma clang loop unroll(full)
+        for (int q = 0; q < nq; q++) {
+            v128_t s = wasm_f64x2_mul(S[a0], wasm_v128_load(&M[a0][2 * q]));
+#pragma clang loop unroll(full)
+            for (int a = a0 + 1; a < a1; a++) s = wasm_f64x2_add(s, wasm_f64x2_mul(S[a], wasm_v128_load(&M[a][2 * q])));
+            if (C < 18 && 2 * q + 1 <= C) { double* p = Hs + (F0 + C) * NX + F0 + 2 * q; wasm_v128_store(p, wasm_f64x2_add(wasm_v128_load(p), s)); }
+            else wasm_v128_store(h + 2 * q, s);
+        }
+        if (C < 18) { if (!(C & 1)) Hs[(F0 + C) * NX + F0 + C] += h[C]; }
+        else if (C < 24) {   // bias row gi = 2 + (C - 18): frame columns lie below it (transposed), biases to its left
+            constexpr int gc = 2 + (C - 18);
+#pragma clang loop unroll(full)
+            for (int d = 0; d < 18; d++) Hs[(F0 + d) * NX + gc] += h[d];
+#pragma clang loop unroll(full)
+            for (int d = 18; d <= C; d++) Hs[gc * NX + 2 + (d - 18)] += h[d];
+        } else {   // gravity row gi = C - 24: everything else lies below it
+            constexpr int gc = C - 24;
+#pragma clang loop unroll(full)
+            for (int d = 0; d < 18; d++) Hs[(F0 + d) * NX + gc] += h[d];
+#pragma clang loop unroll(full)
+            for (int d = 18; d < 24; d++) Hs[(2 + (d - 18)) * NX + gc] += h[d];
+#pragma clang loop unroll(full)
+            for (int d = 24; d <= C; d++) Hs[gc * NX + (d - 24)] += h[d];
+        }
+        imf_hrow<C + 1>(J, M, F0);
+    }
+}
+static void add_imu_fast(int k) {
+    Pre& P = pre[k]; pre_info(P);
+    const Frame& A = fr[k - 1]; const Frame& B = fr[k];
+    double dbg[3], dba[3]; for (int i = 0; i < 3; i++) { dbg[i] = A.bg[i] - P.bg0[i]; dba[i] = A.ba[i] - P.ba0[i]; }
+    double t[3]; mv(P.Jrg, dbg, t);
+    const M3 dRc = mmul(P.dR, expso3(t));
+    double dvc[3], dpc[3], t1[3], t2[3];
+    mv(P.Jvg, dbg, t1); mv(P.Jva, dba, t2); for (int i = 0; i < 3; i++) dvc[i] = P.dv[i] + t1[i] + t2[i];
+    mv(P.Jpg, dbg, t1); mv(P.Jpa, dba, t2); for (int i = 0; i < 3; i++) dpc[i] = P.dp[i] + t1[i] + t2[i];
+    const double T = P.T;
+    const M3 RiT = mtr(A.R);
+    const M3 E = mmul(mmul(mtr(dRc), RiT), B.R);
+    double r[9]; logso3(E, r);
+    double xp[3], xv[3], ip[3], iv[3];
+    for (int i = 0; i < 3; i++) { xp[i] = B.p[i] - A.p[i] - A.v[i] * T - 0.5 * gw[i] * T * T; xv[i] = B.v[i] - A.v[i] - gw[i] * T; }
+    mv(RiT, xp, ip); mv(RiT, xv, iv);
+    for (int i = 0; i < 3; i++) { r[3 + i] = ip[i] - dpc[i]; r[6 + i] = iv[i] - dvc[i]; }
+    alignas(16) static double J[9][26], M[9][26];
+    {   const v128_t z = wasm_f64x2_splat(0.0); for (int a = 0; a < 9; a++) for (int c = 0; c < 26; c += 2) wasm_v128_store(&J[a][c], z); }
+    auto put = [&](int r0, int c0, const M3& m, double sc) { for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) J[r0 + a][c0 + b] = sc * m.m[3 * a + b]; };
+    M3 Jri = eye3(); { M3 S = skew(r); for (int i = 0; i < 9; i++) Jri.m[i] += 0.5 * S.m[i]; }
+    put(0, 0, mmul(Jri, mmul(mtr(B.R), A.R)), -1);
+    put(0, 9, Jri, 1);
+    put(0, 18, mmul(Jri, mmul(mtr(E), P.Jrg)), -1);
+    put(3, 0, skew(ip), 1); put(3, 3, RiT, -1); put(3, 6, RiT, -T); put(3, 12, RiT, 1); put(3, 18, P.Jpg, -1); put(3, 21, P.Jpa, -1);
+    put(6, 0, skew(iv), 1); put(6, 6, RiT, -1); put(6, 15, RiT, 1); put(6, 18, P.Jvg, -1); put(6, 21, P.Jva, -1);
+    {
+        double b1[3], b2[3]; gbasis(b1, b2);
+        double c1[3], c2[3]; mv(RiT, b1, c1); mv(RiT, b2, c2);
+        for (int i = 0; i < 3; i++) {
+            J[3 + i][24] = -0.5 * T * T * 9.81 * c1[i]; J[3 + i][25] = -0.5 * T * T * 9.81 * c2[i];
+            J[6 + i][24] = -T * 9.81 * c1[i]; J[6 + i][25] = -T * 9.81 * c2[i];
+        }
+    }
+    const double* Om = P.I9;
+    // M = Omega J, column pair q only over its nonzero rows
+    for (int a = 0; a < 9; a++) {
+        v128_t OS[9]; for (int b = 0; b < 9; b++) OS[b] = wasm_f64x2_splat(Om[9 * a + b]);
+        imf_mrow<0>(OS, J, M[a]);
+    }
+    {   double cost = 0; for (int a = 0; a < 9; a++) { double s = 0; for (int b = 0; b < 9; b++) s += Om[9 * a + b] * r[b]; cost += r[a] * s; } imu_cost += cost; }
+    // g = M^T r
+    alignas(16) double g[26];
+    for (int q = 0; q < 13; q++) { v128_t s = wasm_f64x2_splat(0.0); for (int a = 0; a < 9; a++) s = wasm_f64x2_add(s, wasm_f64x2_mul(wasm_f64x2_splat(r[a]), wasm_v128_load(&M[a][2 * q]))); wasm_v128_store(g + 2 * q, s); }
+    const int F0 = FB(k - 1);   // the two frames' 18 columns are contiguous in H; biases at 2..7, gravity at 0..1
+    for (int c = 0; c < 18; c++) gs[F0 + c] += g[c];
+    for (int c = 0; c < 6; c++) gs[2 + c] += g[18 + c];
+    gs[0] += g[24]; gs[1] += g[25];
+    if (!want_H) return;
+    imf_hrow<0>(J, M, F0);
+}
+#endif
 // IMU factor between frames k-1 and k, shared biases: 9 residuals (theta, p, v) on 26 columns
 // [theta_i p_i v_i | theta_j p_j v_j | b_g b_a | gravity]; the lower triangle of H only
 static void add_imu(int k) {
     if (dbg_cap) { add_imu_full(k); return; }
+#if IMU_FAST && defined(__wasm_simd128__)
+    add_imu_fast(k); return;
+#endif
     Pre& P = pre[k]; pre_info(P);
     const Frame& A = fr[k - 1]; const Frame& B = fr[k];
     double dbg[3], dba[3]; for (int i = 0; i < 3; i++) { dbg[i] = A.bg[i] - P.bg0[i]; dba[i] = A.ba[i] - P.ba0[i]; }
@@ -2151,9 +2620,12 @@ static bool add_feature(int w) {
                 const double a0 = info * Ja[0][p], a1 = info * Ja[1][p], j0 = info * Jj[0][p], j1 = info * Jj[1][p];
                 const v128_t sa0 = wasm_f64x2_splat(a0), sa1 = wasm_f64x2_splat(a1), sj0 = wasm_f64x2_splat(j0), sj1 = wasm_f64x2_splat(j1);
                 for (int c = 0; c < 3; c++) {
+                    if (!FEAT_TRI || 2 * c <= p) {   // FEAT_TRI: Haa and Hkk only on and below the diagonal (the scatter reads no more)
                     double* ha = &Haa[p][2 * c];
                     wasm_v128_store(ha, wasm_f64x2_add(wasm_v128_load(ha), wasm_f64x2_add(wasm_f64x2_mul(sa0, A0[c]), wasm_f64x2_mul(sa1, A1[c]))));
+                    }
                     wasm_v128_store(&hak[p][2 * c], wasm_f64x2_add(wasm_f64x2_mul(sa0, B0[c]), wasm_f64x2_mul(sa1, B1[c])));
+                    if (!FEAT_TRI || 2 * c <= p)
                     wasm_v128_store(&hkk[p][2 * c], wasm_f64x2_add(wasm_f64x2_mul(sj0, B0[c]), wasm_f64x2_mul(sj1, B1[c])));
                 }
                 gl_[p] += a0 * e[0] + a1 * e[1]; gl_[oj + p] += j0 * e[0] + j1 * e[1];
@@ -2221,6 +2693,23 @@ static bool add_feature(int w) {
                 }
                 continue;
             }
+#if SCATTER_DIAG
+            if (mc < 0) {   // diagonal block (blk = Haa / Hkk, untransposed), lower triangle, pairs of columns (same operations)
+                const double* x2 = hxf + 6 * s2;
+                const v128_t X0 = wasm_v128_load(x2), X1 = wasm_v128_load(x2 + 2), X2 = wasm_v128_load(x2 + 4);
+#pragma clang loop unroll(full)
+                for (int p = 0; p < 6; p++) {
+                    double* h = Hs + (g1 + p) * NX + g2; const double hp = hxf[6 * s1 + p] * ih;
+                    const v128_t NH = wasm_f64x2_splat(-hp);
+                    const v128_t X[3] = {X0, X1, X2};
+#pragma clang loop unroll(full)
+                    for (int c = 0; 2 * c + 1 <= p; c++)
+                        wasm_v128_store(h + 2 * c, wasm_f64x2_add(wasm_v128_load(h + 2 * c), wasm_f64x2_add(wasm_f64x2_mul(NH, X[c]), wasm_v128_load(&blk[p][2 * c]))));
+                    if (!(p & 1)) h[p] += -hp * x2[p] + blk[p][p];
+                }
+                continue;
+            }
+#endif
 #endif
             for (int p = 0; p < 6; p++) {
                 double* h = Hs + (g1 + p) * NX + g2; const double hp = hxf[6 * s1 + p] * ih;
@@ -2247,6 +2736,7 @@ static bool triangulate(WF& F) {
     if (F.edge) return false;   // the along-edge position is not measured: start from the depth prior (DPF_INIT)
 #endif
     const int m = F.nobs; const int a = fidx(F.ser[0]); if (a < 0) return false;
+    if (FUEL_CNT) fc_tri += m;
     M3 Ra; double pa[3]; cam_pose(a, Ra, pa);
     M3 Rr[WIN + 1]; double tr[WIN + 1][3];
     for (int o = 0; o < m; o++) {
@@ -2562,7 +3052,7 @@ static bool gn_iteration(bool last, bool chord) {
     else {
         if (!chord && !(CHOL4 ? chol4<NX>(Hs, n) : chol(Hs, n, NX))) { st_fail++; return false; }
         if (MAH && last) mah_store(n);
-        chol_solve(Hs, n, NX, dxs);
+        if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
     }
     for (int i = 0; i < n; i++) if (!std::isfinite(dxs[i])) { st_fail++; return false; }
     apply_dx(dxs);
@@ -2678,7 +3168,7 @@ static void reanchor(WF& F, int o1) {
     const int k = fidx(F.ser[o1]); if (k < 0) { F.lam_ok = false; return; }
     M3 Rw; double pc[3]; cam_pose(k, Rw, pc);
     double d[3] = {pwv[0] - pc[0], pwv[1] - pc[1], pwv[2] - pc[2]}, q[3]; mtv(Rw, d, q);
-#if NN_DEPTH
+#if NN_DEPTH || FLOOR_DPF
     if (q[2] > MIN_DEPTH && q[2] < MAX_DEPTH) F.dmu += std::log(q[2] * F.lam);   // the prior follows the point to the new anchor
 #endif
     if (q[2] > MIN_DEPTH && q[2] < MAX_DEPTH) F.lam = 1.0 / q[2]; else F.lam_ok = false;
@@ -2756,6 +3246,23 @@ static void marg_fin() {   // after frame 0 is eliminated from Hs: it becomes th
     // features: marginalized ones leave the window (their information is in the prior), others lose their frame-0 observation
     for (int w = 0; w < MAX_WF; w++) {
         WF& F = wf[w]; if (!F.used || F.nobs == 0 || F.ser[0] != s0) continue;
+#if FLOOR_DPF
+        if (fb_on[w] && F.nobs >= 2) {   // floor plane height along gravity from well-triangulated downward features
+            double pwv[3]; const int kl = fidx(F.ser[F.nobs - 1]);
+            if (kl >= 0 && wf_point(F, pwv)) {
+                M3 Ra, Rl; double ca[3], cl[3]; cam_pose(fidx(F.ser[0]), Ra, ca); cam_pose(kl, Rl, cl);
+                double a[3], b[3]; for (int i = 0; i < 3; i++) { a[i] = pwv[i] - ca[i]; b[i] = pwv[i] - cl[i]; }
+                const double na = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), nb = std::sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+                const double ng = std::sqrt(gw[0] * gw[0] + gw[1] * gw[1] + gw[2] * gw[2]);
+                const double cs = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (na * nb), se = (a[0] * gw[0] + a[1] * gw[1] + a[2] * gw[2]) / (na * ng);
+                if (ng > 0 && cs < std::cos(FL_PAR) && se > FL_SMIN) {
+                    const double dcoord = (pwv[0] * gw[0] + pwv[1] * gw[1] + pwv[2] * gw[2]) / ng;   // larger = lower
+                    if (!fl_ok) { fl_f0 = dcoord; fl_ok = true; }
+                    else if (dcoord > fl_f0 - FL_BAND) fl_f0 += (dcoord - fl_f0) / FL_N;
+                }
+            }
+        }
+#endif
         if (DPF_ADAPT > 0 && fb_on[w] && F.nobs >= 2) {   // room depth scale from features with a large triangulation angle
             double pwv[3]; const int kl = fidx(F.ser[F.nobs - 1]);
             if (kl >= 0 && wf_point(F, pwv)) {
@@ -2765,7 +3272,7 @@ static void marg_fin() {   // after frame 0 is eliminated from Hs: it becomes th
                 const double cs = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (na * nb);
                 if (cs < std::cos(DPF_ADAPT_PAR)) {
                     dpf_lz0 += (-std::log(F.lam) - dpf_lz0) / (DPF_ADAPT > 0 ? DPF_ADAPT : 1);
-                    const double lo = std::log(1.2), hi = std::log(4.0); if (dpf_lz0 < lo) dpf_lz0 = lo; if (dpf_lz0 > hi) dpf_lz0 = hi;
+                    const double lo = std::log(DPF_ADAPT_LO), hi = std::log(DPF_ADAPT_HI); if (dpf_lz0 < lo) dpf_lz0 = lo; if (dpf_lz0 > hi) dpf_lz0 = hi;
                 }
             }
         }
@@ -2789,7 +3296,7 @@ static void marginalize_oldest() {
 static bool second_newest_is_kf() {
     if (nfr < 3) return true;
     const int s = nfr - 2, q = nfr - 3;
-    if (fr[s].serial - fr[q].serial >= KF_MAXGAP) return true;
+    if (fr[s].serial - fr[q].serial >= ((KF_MAXGAP_SLOW > 0 && v2_avg < KF_SLOW_V * KF_SLOW_V) ? KF_MAXGAP_SLOW : KF_MAXGAP)) return true;
     if (ZV_KEEP && fr[s].zv) return true;   // keep the zero-velocity information (it would be lost with a dropped frame)
     const M3 Rcc = mmul(mmul(Rci, mmul(mtr(fr[s].R), fr[q].R)), mtr(Rci));
     static float d[MAX_WF]; int nd = 0;
@@ -2904,7 +3411,7 @@ static bool gn_finish() {   // rest of the Cholesky, step, inverse depths, outli
     const double out_px = (OUT_LOW_N > 0 && nfeat < OUT_LOW_N) ? OUT_PX_LOW : OUTPX_;
     if (!chol4r<NX>(Hs, n, pipe_js, n)) { st_fail++; return false; }
     if (MAH) mah_store(n);
-    chol_solve(Hs, n, NX, dxs);
+    if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
     for (int i = 0; i < n; i++) if (!std::isfinite(dxs[i])) { st_fail++; return false; }
     apply_dx(dxs);
     for (int w = 0; w < MAX_WF; w++) if (fb_on[w]) {
@@ -2925,7 +3432,10 @@ static void pipe_templates(const M3& Rnow) {
 #ifdef PROF_CPY1
         { static Feat tmp; tmp = f; __asm__ volatile("" :: "r"(&tmp) : "memory"); }
 #endif
+        FC(fc_cut);
+        PM2(f.edge ? 44 : 43);
         if (!cut_template(f)) { f.active = false; if (f.wf >= 0) wf[f.wf].live = -1; f.wf = -1; continue; }
+        PM2(45);
         f.hx[frame_no & 15] = f.x; f.hy[frame_no & 15] = f.y;
     }
     Rh[frame_no & 15] = Rnow;
@@ -2941,8 +3451,31 @@ static double sc_log[SC_DONE + 1];
 static double vz_zero = 0, vz_env = 0, vz_n = 0;   // host debug: estimated units per type this frame
 static inline int feat_m(const WF& F) { return (OBS_MAX > 0 && F.nobs > OBS_MAX) ? OBS_MAX : F.nobs; }
 static double cu_base(int n) { return CU_N2 * n * n + CU_IMU * (nfr - 1); }
+#ifndef CU_FE
+#define CU_FE 0.0                // extra cost of an edgelet feature (used when CU_FE_ON is defined)
+#endif
+#if EDGE && defined(CU_FE_ON)
+static double cu_feat(const WF& F) { const double m = feat_m(F); return CU_F0 + CU_FM * m * m + (F.edge ? CU_FE : 0.0); }
+#else
 static double cu_feat(const WF& F) { const double m = feat_m(F); return CU_F0 + CU_FM * m * m; }
+#endif
 static double cu_col(int n, int j) { return CU_CH * (n - j) * (j + 8.0); }
+#ifndef SKY_COST
+#define SKY_COST 0               // 1: the scheduler's Cholesky cost from the profile (per column: CU_SKM x multiply-adds + CU_SKR x rows
+#endif                           //    + CU_SKC; planned from the last solve's ratio to the dense formula, corrected after the build)
+#ifndef CU_SKM
+#define CU_SKM 3.078
+#endif
+#ifndef CU_SKR
+#define CU_SKR 8.75
+#endif
+#ifndef CU_SKC
+#define CU_SKC 345.9
+#endif
+#ifndef SKY_R0
+#define SKY_R0 0.6               // SKY_COST: first planning ratio (profile cost / dense formula)
+#endif
+static double sk_cc[NX], sk_tot = 0, sk_ratio = SKY_R0, sk_plan = 0, sk_dense = 1;
 #ifndef CU_SKYB
 #define CU_SKYB 3.0              // SKYLINE: building the permuted copy, per n^2
 #endif
@@ -2981,13 +3514,22 @@ static double cu_marg_build(int n) {
 }
 static double cu_mprep(int n) { return CU_MPK * NF_ * NF_ * n + CU_MPC; }
 static double cu_mfin(int n) { return CU_MFK * n * n + CU_MFC; }
+#ifndef PIPE_EFIX
+#define PIPE_EFIX 0              // 1: the chain estimate counts the drop's prep / finish units also when the prior has no rows to eliminate
+#endif
 static double sc_estimate() {
     const int n = NSYS(); double c = cu_base(n) + CU_DAMPC;
     for (int w = 0; w < MAX_WF; w++) if (wf_usable(wf[w])) c += cu_feat(wf[w]);
+#if SKYLINE && SKY_COST
+    {   double cd = 0; for (int j = 0; j < n; j++) cd += cu_col(n, j);
+        sk_dense = cd; sk_plan = sk_ratio * cd; c += sk_plan + CU_SKYB * n * n; }
+#else
     for (int j = 0; j < n; j++) c += cu_col(n, j);
+#endif
     c += CU_SOLVE * n * n + CU_SOLC;
     if (sc_marg) { const int nm = n; c += cu_marg_build(nm) + cu_mprep(nm) + CU_SR * NF_ * nm * nm * 0.5 + cu_mfin(nm); }
     else if (nfr >= 3 && !pipe_kf && Hp[FB(nfr - 2) * NX + FB(nfr - 2)] != 0) c += cu_mprep(n) + CU_SR * NF_ * n * n * 0.5 + CU_DRC;   // drop with a prior Schur step
+    else if (PIPE_EFIX && nfr >= 3 && !pipe_kf) c += cu_mprep(n) + CU_DRC;   // drop without prior rows: its prep and finish units still run
     return c;
 }
 static void sc_start() { sc_st = SC_BASE; sc_cur = 0; sc_done = 0; sc_marg = pipe_kf && nfr == WIN; sc_total = sc_estimate();
@@ -3005,7 +3547,11 @@ static void sc_solve_done(bool ok) {   // step applied (or failed): resets, drop
         reset_window(); sc_st = SC_DONE; return;
     }
     if (nfr >= 3 && !pipe_kf) { sc_st = SC_DROP0; return; }
+#if BASE_SPLIT && BASE_FUSE
+    if (nfr >= 3 && nfr == WIN) { sc_st = SC_MBUILD; sc_cur = 0; return; }
+#else
     if (nfr >= 3 && nfr == WIN) { sc_st = SC_MBUILD; return; }
+#endif
     sc_st = SC_DONE;
 }
 #ifndef SKYLINE
@@ -3019,6 +3565,17 @@ alignas(16) static double Hq[NX * NX];
 static int fz[NX], sk_n = 0;
 #ifndef SKY_ORDER
 #define SKY_ORDER 1              // 0: frames (theta p v) then shared; 1: all theta p, then all v, then shared (rows of a kind contiguous)
+#endif                           // 2: frames newest first, v and theta p blocks alternating v tp | tp v | v tp ... (v of frames >= 1
+                                 //    couple only to neighbours through the IMU factors: eliminated early they fill little; pairs of
+                                 //    equal blocks give longer row runs), then theta p and v of frame 0 (prior), shared last
+#ifndef SKY_FAST
+#define SKY_FAST 0               // 1 (SKY_ORDER 2): padded copy, segment profiles, remainder-free kernels, block copy (see skf_build)
+#endif
+#if SKY_FAST && SKY_ORDER != 2
+#error "SKY_FAST needs SKY_ORDER 2"
+#endif
+#if SKY_ORDER == 2 && !SHARED_BIAS
+#error "SKY_ORDER 2 needs SHARED_BIAS"
 #endif
 static int sk_po[NX];   // permuted -> original index
 static inline int sk_old(int i) { return sk_po[i]; }
@@ -3054,7 +3611,9 @@ static void sky_build() {
     // segments of contiguous original indices in permuted order
     int sn[3 * WIN + 2], so[3 * WIN + 2], sl[3 * WIN + 2], ns = 0, p = 0;
     auto seg = [&](int o, int l) { sn[ns] = p; so[ns] = o; sl[ns] = l; ns++; for (int t = 0; t < l; t++) sk_po[p++] = o + t; };
-    if (SKY_ORDER == 1) { for (int k = 0; k < nk; k++) seg(FB(k), 6); for (int k = 0; k < nk; k++) seg(FB(k) + 6, NF_ - 6); }
+    if (SKY_ORDER == 2) { for (int k = nk - 1; k >= 1; k--) { if ((nk - 1 - k) & 1) { seg(FB(k), 6); seg(FB(k) + 6, 3); } else { seg(FB(k) + 6, 3); seg(FB(k), 6); } }
+        seg(FB(0), 6); seg(FB(0) + 6, 3); }
+    else if (SKY_ORDER == 1) { for (int k = 0; k < nk; k++) seg(FB(k), 6); for (int k = 0; k < nk; k++) seg(FB(k) + 6, NF_ - 6); }
     else for (int k = 0; k < nk; k++) seg(FB(k), NF_);
     seg(0, G0);
     for (int i = 0; i < n; i++) {
@@ -3068,6 +3627,24 @@ static void sky_build() {
         int f = 0; while (f < i && dst[f] == 0) f++;
         fz[i] = f;
     }
+#if SKY_COST
+    // one profile start per segment (the smallest of its rows): rows of a segment share their dot products' start, and the
+    // per-column cost below is exact for the kernel's row groups up to the CU_* constants
+    for (int s2 = 0; s2 < ns; s2++) { int m = fz[sn[s2]]; for (int t = 1; t < sl[s2]; t++) if (fz[sn[s2] + t] < m) m = fz[sn[s2] + t];
+        for (int t = 0; t < sl[s2]; t++) fz[sn[s2] + t] = m; }
+    double tot = 0; int sj = 0;
+    for (int j = 0; j < n; j++) {
+        while (sn[sj] + sl[sj] <= j) sj++;
+        const int fj = fz[j]; double mac = j - fj, rows = 1;
+        for (int t = sj; t < ns; t++) {
+            const int ft = fz[sn[t]]; if (ft > j) continue;
+            const int r = t == sj ? sn[t] + sl[t] - j - 1 : sl[t];
+            mac += (double)r * (j - (ft > fj ? ft : fj)); rows += r;
+        }
+        const double c = CU_SKM * mac + CU_SKR * rows + CU_SKC; sk_cc[j] = c; tot += c;
+    }
+    sk_tot = tot;
+#endif
 #endif
 }
 static bool sky_col(int j) {   // column j of L in place (left-looking), rows below j
@@ -3103,6 +3680,217 @@ static bool sky_col(int j) {   // column j of L in place (left-looking), rows be
     }
     return true;
 }
+#if SKY_FAST
+// SKY_FAST (SKY_ORDER 2): profile Cholesky on a padded copy. Row i of the permuted system lives at Hk + i * LQ + 8, with 8
+// zero columns in front, so every dot product is rounded up to whole 8-element chunks by starting it further left (on stored
+// zeros: same sum) and the kernels have no remainder loops. Rows come in segments (3 v / 6 theta-p / 8 shared rows) that
+// share one profile start sg_f (first column with a nonzero in any of the segment's rows). The copy reads H by blocks.
+static const int LQ = (NX + 8 + 1) & ~1;
+alignas(16) static double Hk[(NX + 1) * LQ];
+alignas(16) static double sky_y[NX + 16];
+static int sg_n = 0, sg_p[2 * WIN + 2], sg_o[2 * WIN + 2], sg_l[2 * WIN + 2], sg_f[2 * WIN + 2], sk_sg[NX];
+#ifndef SKF_SKIP
+#define SKF_SKIP 0               // 1 (SKY_FAST): leading zero blocks of a row segment are only tested, not copied (stale columns cleared)
+#endif
+#ifndef SKF_GMAX
+#define SKF_GMAX 16              // SKY_FAST: most rows per kernel call (16, 12 or 8; groups of 8 / 6 / 4 / 3 / 2 / 1 below)
+#endif
+#ifndef CU_SKG
+#define CU_SKG 253.0             // SKY_COST + SKY_FAST: per row group of the kernel (CU_SKM, CU_SKR, CU_SKC: per multiply-add, row, column)
+#endif
+#ifndef CU_SKE2
+#define CU_SKE2 0.1398           // SKY_COST + SKY_FAST: planned total = CU_SKE2 sum w^2 + CU_SKE1 sum w + CU_SKN n + CU_SK0
+#endif
+#ifndef CU_SKE1
+#define CU_SKE1 172.41
+#endif
+#ifndef CU_SKN
+#define CU_SKN -1830.6
+#endif
+#ifndef CU_SK0
+#define CU_SK0 13963.0
+#endif
+// copy helpers: H rows are read contiguously; blocks right of H's diagonal are transposed with constant offsets (LA rows
+// of the copy); CK: also report whether any element is nonzero (bit test: -0 counts as nonzero, which only widens the profile)
+static inline uint64_t skf_bits(double v) { uint64_t b; std::memcpy(&b, &v, 8); return b; }
+template <int LA, bool CK> static inline bool skf_tr(double* d, const double* q, int lb) {
+    uint64_t acc = 0;
+#pragma clang loop vectorize(disable) unroll(disable)
+    for (int u = 0; u < lb; u++, q += NX, d++) {
+#pragma clang loop unroll(full)
+        for (int t = 0; t < LA; t++) { const double v = q[t]; d[t * LQ] = v; if (CK) acc |= skf_bits(v); }
+    }
+    return acc != 0;
+}
+template <int LB, bool CK> static inline bool skf_cp(double* d, const double* q, int la) {
+    uint64_t acc = 0;
+#pragma clang loop vectorize(disable) unroll(disable)
+    for (int t = 0; t < la; t++, q += NX, d += LQ) {
+#pragma clang loop unroll(full)
+        for (int u = 0; u < LB; u++) { const double v = q[u]; d[u] = v; if (CK) acc |= skf_bits(v); }
+    }
+    return acc != 0;
+}
+template <int L> static inline bool skf_nz(const double* q, int rows) {   // any nonzero in rows x L (H row stride)
+    uint64_t acc = 0;
+#pragma clang loop vectorize(disable) unroll(disable)
+    for (int r = 0; r < rows; r++, q += NX) {
+#pragma clang loop unroll(full)
+        for (int u = 0; u < L; u++) acc |= skf_bits(q[u]);
+    }
+    return acc != 0;
+}
+static int hk_lo[NX];   // SKF_SKIP: row i of Hk is zero left of hk_lo[i]
+template <bool CK> static inline bool skf_block(double* d, const double* Hb, int la, int lb, bool tr) {
+    if (tr) return la == 3 ? skf_tr<3, CK>(d, Hb, lb) : la == 6 ? skf_tr<6, CK>(d, Hb, lb) : skf_tr<8, CK>(d, Hb, lb);
+    return lb == 3 ? skf_cp<3, CK>(d, Hb, la) : lb == 6 ? skf_cp<6, CK>(d, Hb, la) : skf_cp<8, CK>(d, Hb, la);
+}
+static void skf_build() {
+    const int n = sc_n, nk = (n - G0) / NF_; sk_n = n;
+    int ns = 0, p = 0;
+    auto seg = [&](int o, int l) { sg_p[ns] = p; sg_o[ns] = o; sg_l[ns] = l; for (int t = 0; t < l; t++) sk_sg[p + t] = ns; ns++; p += l; };
+    for (int k = nk - 1; k >= 1; k--) { if ((nk - 1 - k) & 1) { seg(FB(k), 6); seg(FB(k) + 6, 3); } else { seg(FB(k) + 6, 3); seg(FB(k), 6); } }
+    seg(FB(0), 6); seg(FB(0) + 6, 3); seg(0, G0);
+    sg_n = ns;
+    for (int a = 0; a < ns; a++) {
+        const int pa = sg_p[a], oa = sg_o[a], la = sg_l[a];
+        double* da = Hk + pa * LQ + 8;
+        int b = 0, f = pa;
+#if SKF_SKIP
+        for (; b < a; b++) {   // leading zero blocks: tested only (no copy); the stale part of the rows is cleared below
+            const int ob = sg_o[b], lb = sg_l[b];
+            const bool nz = ob > oa ? (la == 3 ? skf_nz<3>(Hs + ob * NX + oa, lb) : la == 6 ? skf_nz<6>(Hs + ob * NX + oa, lb) : skf_nz<8>(Hs + ob * NX + oa, lb))
+                                    : (lb == 3 ? skf_nz<3>(Hs + oa * NX + ob, la) : lb == 6 ? skf_nz<6>(Hs + oa * NX + ob, la) : skf_nz<8>(Hs + oa * NX + ob, la));
+            if (nz) { f = sg_p[b]; break; }
+        }
+        for (int t = 0; t < la; t++) { const int r = pa + t; if (hk_lo[r] < f) vzero(Hk + r * LQ + 8 + hk_lo[r], f - hk_lo[r]); hk_lo[r] = f; }
+#endif
+        for (; b < a; b++) {   // blocks until the first nonzero one (profile start), with the zero test
+            const int ob = sg_o[b]; const bool tr = ob > oa;
+            if (skf_block<true>(da + sg_p[b], tr ? Hs + ob * NX + oa : Hs + oa * NX + ob, la, sg_l[b], tr)) { f = sg_p[b]; b++; break; }
+        }
+        for (; b < a; b++) {   // the rest without it
+            const int ob = sg_o[b]; const bool tr = ob > oa;
+            skf_block<false>(da + sg_p[b], tr ? Hs + ob * NX + oa : Hs + oa * NX + ob, la, sg_l[b], tr);
+        }
+        for (int t = 0; t < la; t++) { const double* q = Hs + (oa + t) * NX + oa; double* d = da + t * LQ + pa;
+#pragma clang loop vectorize(disable) unroll(disable)
+            for (int u = 0; u <= t; u++) d[u] = q[u]; }
+        sg_f[a] = f;
+    }
+#if SKY_COST
+    // planned Cholesky cost from the segments' profile widths w (fit on kernel fuel): sum over rows of w^2 and w, and n
+    double e2 = 0, e1 = 0;
+    for (int a = 0; a < ns; a++) { const double w = sg_p[a] + 0.5 * (sg_l[a] - 1) - sg_f[a]; e2 += sg_l[a] * w * w; e1 += sg_l[a] * w; }
+    sk_tot = CU_SKE2 * e2 + CU_SKE1 * e1 + CU_SKN * n + CU_SK0;
+#endif
+}
+// R rows (stride LD) dot b over q 4-element chunks (an odd one first, then pairs as 8-element steps)
+template <int LD, int R> static inline void dotRq(const double* a, const double* b, int q, double* o) {
+#ifdef __wasm_simd128__
+    v128_t s[R]; for (int t = 0; t < R; t++) s[t] = wasm_f64x2_splat(0.0);
+    if (q & 1) {
+        const v128_t b0 = wasm_v128_load(b), b1 = wasm_v128_load(b + 2);
+        for (int t = 0; t < R; t++) s[t] = wasm_f64x2_add(wasm_f64x2_mul(wasm_v128_load(a + t * LD), b0), wasm_f64x2_mul(wasm_v128_load(a + t * LD + 2), b1));
+        a += 4; b += 4;
+    }
+    for (int m = q >> 1; m > 0; m--, a += 8, b += 8) {
+        const v128_t b0 = wasm_v128_load(b), b1 = wasm_v128_load(b + 2), b2 = wasm_v128_load(b + 4), b3 = wasm_v128_load(b + 6);
+        for (int t = 0; t < R; t++) {
+            v128_t x = s[t];
+            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD), b0));
+            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 2), b1));
+            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 4), b2));
+            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 6), b3));
+            s[t] = x;
+        }
+    }
+    for (int t = 0; t < R; t++) o[t] = wasm_f64x2_extract_lane(s[t], 0) + wasm_f64x2_extract_lane(s[t], 1);
+#else
+    double e[R], od[R]; for (int t = 0; t < R; t++) e[t] = od[t] = 0;
+    if (q & 1) { for (int t = 0; t < R; t++) { e[t] = a[t * LD] * b[0] + a[t * LD + 2] * b[2]; od[t] = a[t * LD + 1] * b[1] + a[t * LD + 3] * b[3]; } a += 4; b += 4; }
+    for (int m = q >> 1; m > 0; m--, a += 8, b += 8)
+        for (int t = 0; t < R; t++) for (int c = 0; c < 8; c += 2) { e[t] += a[t * LD + c] * b[c]; od[t] += a[t * LD + c + 1] * b[c + 1]; }
+    for (int t = 0; t < R; t++) o[t] = e[t] + od[t];
+#endif
+}
+template <int R> static inline void skf_rows(double* Ai, const double* Aj, int j, int k0, int q, double id) {
+    double o[R]; dotRq<LQ, R>(Ai + k0, Aj + k0, q, o);
+    for (int t = 0; t < R; t++) Ai[t * LQ + j] = (Ai[t * LQ + j] - o[t]) * id;
+}
+#ifdef KBENCH
+static double kb_comp[4];
+#endif
+static double skf_col(int j, bool& ok) {   // column j of L (rows below j); returns the cost-model count of the work done
+    double* Aj = Hk + j * LQ + 8;
+    const int a = sk_sg[j], fj = sg_f[a];
+    int q = (j - fj + 3) >> 2;
+    double o1[1]; dotRq<LQ, 1>(Aj + j - 4 * q, Aj + j - 4 * q, q, o1);
+    const double d0 = Aj[j] - o1[0];
+    if (!(d0 > 1e-300)) { ok = false; return 0; }
+    const double d = std::sqrt(d0); Aj[j] = d; const double id = 1.0 / d;
+    double mac = 4.0 * q, rows = 0, grp = 0;
+    int b = a, i = j + 1, i1 = sg_p[a] + sg_l[a];
+    for (;;) {
+        int bb = b + 1;   // run of rows [i, i1) from consecutive eligible segments
+        while (bb < sg_n && sg_f[bb] <= j) { i1 += sg_l[bb]; bb++; }
+        rows += i1 - i;
+        while (i < i1) {   // groups of 8 / 4 / 2 / 1 rows; a group's dot products start at its segments' smallest profile start
+            const int r = i1 - i, g = SKF_GMAX >= 16 && r >= 16 ? 16 : SKF_GMAX >= 12 && r >= 12 ? 12 : r >= 8 ? 8 : r >= 6 ? 6 : r >= 4 ? 4 : r >= 3 ? 3 : r >= 2 ? 2 : 1;
+            int ks = sg_f[sk_sg[i]]; for (int s2 = sk_sg[i] + 1; s2 <= sk_sg[i + g - 1]; s2++) if (sg_f[s2] < ks) ks = sg_f[s2];
+            if (ks < fj) ks = fj;
+            q = (j - ks + 3) >> 2; const int k0 = j - 4 * q;
+            double* Ai = Hk + i * LQ + 8;
+            switch (g) {
+#if SKF_GMAX >= 16
+            case 16: skf_rows<16>(Ai, Aj, j, k0, q, id); break;
+#endif
+#if SKF_GMAX >= 12
+            case 12: skf_rows<12>(Ai, Aj, j, k0, q, id); break;
+#endif
+            case 8: skf_rows<8>(Ai, Aj, j, k0, q, id); break;
+            case 6: skf_rows<6>(Ai, Aj, j, k0, q, id); break;
+            case 4: skf_rows<4>(Ai, Aj, j, k0, q, id); break;
+            case 3: skf_rows<3>(Ai, Aj, j, k0, q, id); break;
+            case 2: skf_rows<2>(Ai, Aj, j, k0, q, id); break;
+            default: skf_rows<1>(Ai, Aj, j, k0, q, id); break;
+            }
+            mac += 4.0 * q * g; grp++; i += g;
+        }
+        b = bb; while (b < sg_n && sg_f[b] > j) b++;
+        if (b >= sg_n) break;
+        i = sg_p[b]; i1 = i + sg_l[b];
+    }
+#ifdef KBENCH
+    kb_comp[0] = mac; kb_comp[1] = rows; kb_comp[2] = grp;
+#endif
+    return CU_SKM * mac + CU_SKR * rows + CU_SKG * grp + CU_SKC;
+}
+static void skf_solve(double* x) {   // x <- H^-1 x through the permuted profile factor, by segments
+    const int n = sk_n; double* y = sky_y + 8; (void)n;
+    for (int s2 = 0; s2 < sg_n; s2++) { const int p = sg_p[s2], o = sg_o[s2]; for (int t = 0; t < sg_l[s2]; t++) y[p + t] = x[o + t]; }
+    for (int s2 = 0; s2 < sg_n; s2++) {   // forward: the segment's rows against y[f..p) together, then its triangle
+        const int p = sg_p[s2], l = sg_l[s2], q = (p - sg_f[s2] + 3) >> 2, k0 = p - 4 * q;
+        double* L0 = Hk + p * LQ + 8; double o[8];
+        if (l == 3) dotRq<LQ, 3>(L0 + k0, y + k0, q, o); else if (l == 6) dotRq<LQ, 6>(L0 + k0, y + k0, q, o); else dotRq<LQ, 8>(L0 + k0, y + k0, q, o);
+        for (int t = 0; t < l; t++) { const double* Lt = L0 + t * LQ; double v = y[p + t] - o[t]; for (int u = 0; u < t; u++) v -= Lt[p + u] * y[p + u]; y[p + t] = v / Lt[p + t]; }
+    }
+    for (int s2 = sg_n - 1; s2 >= 0; s2--) {   // backward: the segment's triangle, then y[f..p) -= L[seg rows][f..p)^T y[seg rows]
+        const int p = sg_p[s2], l = sg_l[s2]; const double* L0 = Hk + p * LQ + 8;
+        for (int t = l - 1; t >= 0; t--) { double v = y[p + t]; for (int u = t + 1; u < l; u++) v -= L0[u * LQ + p + t] * y[p + u]; y[p + t] = v / L0[t * LQ + p + t]; }
+        int i = p - 2 * ((p - sg_f[s2] + 1) >> 1);
+#ifdef __wasm_simd128__
+        v128_t Y[8]; for (int t = 0; t < l; t++) Y[t] = wasm_f64x2_splat(y[p + t]);
+        if (l == 3) for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 3; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
+        else if (l == 6) for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 6; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
+        else for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 8; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
+#else
+        for (; i < p; i++) { double v = y[i]; for (int t = 0; t < l; t++) v -= L0[t * LQ + i] * y[p + t]; y[i] = v; }
+#endif
+    }
+    for (int s2 = 0; s2 < sg_n; s2++) { const int p = sg_p[s2], o = sg_o[s2]; for (int t = 0; t < sg_l[s2]; t++) x[o + t] = y[p + t]; }
+}
+#endif
 static void sky_solve(double* x) {   // x <- H^-1 x through the permuted profile factor
     const int n = sk_n; alignas(16) static double y[NX];
     for (int i = 0; i < n; i++) y[i] = x[sk_old(i)];
@@ -3121,6 +3909,29 @@ static void sky_solve(double* x) {   // x <- H^-1 x through the permuted profile
     for (int i = 0; i < n; i++) x[sk_old(i)] = y[i];
 }
 #endif
+#ifdef KBENCH
+// kernel micro-benchmark (not in any shipped build): the harness writes a lower-triangle system into kb_hs(), sets the size
+// and calls one kernel per export; fuel is measured per call
+extern "C" __attribute__((export_name("kb_hs"))) double* kb_hs(void) { return Hs; }
+extern "C" __attribute__((export_name("kb_x"))) double* kb_x(void) { return dxs; }
+extern "C" __attribute__((export_name("kb_set"))) void kb_set(int n, int k) { nfr = k; sc_n = n; }
+extern "C" __attribute__((export_name("kb_chol"))) int kb_chol(int n) { return chol4r<NX>(Hs, n, 0, n); }
+extern "C" __attribute__((export_name("kb_csolve"))) void kb_csolve(int n) { if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs); }
+#if SKYLINE && SKY_FAST
+static double kb_last = 0;
+extern "C" __attribute__((export_name("kb_skb"))) void kb_skb(void) { skf_build(); }
+extern "C" __attribute__((export_name("kb_skc"))) int kb_skc(int j) { bool ok = true; kb_last = skf_col(j, ok); return ok; }
+extern "C" __attribute__((export_name("kb_sks"))) void kb_sks(void) { skf_solve(dxs); }
+extern "C" __attribute__((export_name("kb_cc"))) double kb_cc(int j) { return j < 0 ? kb_comp[-1 - j] : kb_last; }
+extern "C" __attribute__((export_name("kb_tot"))) double kb_tot(void) { return SKY_COST ? sk_tot : 0; }
+#elif SKYLINE
+extern "C" __attribute__((export_name("kb_skb"))) void kb_skb(void) { sky_build(); }
+extern "C" __attribute__((export_name("kb_skc"))) int kb_skc(int j) { return sky_col(j); }
+extern "C" __attribute__((export_name("kb_sks"))) void kb_sks(void) { sky_solve(dxs); }
+extern "C" __attribute__((export_name("kb_cc"))) double kb_cc(int j) { return SKY_COST ? sk_cc[j] : 0; }
+extern "C" __attribute__((export_name("kb_tot"))) double kb_tot(void) { return SKY_COST ? sk_tot : 0; }
+#endif
+#endif
 static void sc_unit();
 #ifndef PIPE_FXP
 #define PIPE_FXP 0               // 1: the planner's fixed work of later frames is at least CU_MID / CU_PHL + CU_TRACK x live tracks
@@ -3131,18 +3942,62 @@ static void sc_unit();
 #ifndef PIPE_CAPX
 #define PIPE_CAPX 1.50           // M fuel
 #endif
+#ifndef PIPE_MAXM
+#define PIPE_MAXM PIPE_MAX       // longest planned cycle when the cycle marginalizes (the heaviest chains)
+#endif
+#ifndef PIPE_FXM
+#define PIPE_FXM 0               // 1: fixed work of a frame also counts LK iterations, triangulated observations and scanned map points
+#endif                           //   (measured this frame; needs FUEL_CNT, set below)
+#ifndef CU_LK
+#define CU_LK 1073.0             // PIPE_FXM: per corner LK iteration
+#endif
+#ifndef CU_LKE
+#define CU_LKE 2338.0            // ... per edgelet LK iteration
+#endif
+#ifndef CU_TRI
+#define CU_TRI 1377.0            // ... per observation of a triangulated feature
+#endif
+#ifndef CU_MSCAN
+#define CU_MSCAN 120.0           // ... per map point scanned by the map search
+#endif
+#ifndef PIPE_VALVE
+#define PIPE_VALVE 0             // 1: when a cycle's last frame would exceed PIPE_VCAP (fixed work + remaining chain), the cycle
+#endif                           //   gets one more frame (at most PIPE_VMAX frames) and this frame does about half the remainder
+#ifndef PIPE_VCAP
+#define PIPE_VCAP PIPE_CAP
+#endif
+#ifndef PIPE_VMAX
+#define PIPE_VMAX (PIPE_MAX + 1)
+#endif
+#ifndef PIPE_VLA
+#define PIPE_VLA 0.0             // look-ahead slack of the extended frame (a large indivisible unit is not started above target + this)
+#endif
+static long st_valve = 0;
 #ifndef PIPE_LA_MID
 #define PIPE_LA_MID 0            // 1: the look-ahead only on middle frames (not on a cycle's first frame)
 #endif
 #ifndef PIPE_LA
 #define PIPE_LA -1               // >= 0: on frames before the cycle's last, a large indivisible unit (build, solve, marginalization build /
 #endif                           //   prep, drop) is not started when it would end more than PIPE_LA above the frame's target
+#ifndef PIPE_LAIMU
+#define PIPE_LAIMU 0             // 1: the look-ahead also treats each IMU factor unit as a large one
+#endif
 static double sc_next_cost() {   // estimated cost of the next unit when it is a large indivisible one (else 0)
     const int n = NSYS();
     switch (sc_st) {
+#if BASE_SPLIT && BASE_FUSE
+    case SC_BASE: { const int i1 = bp_end(n, sc_cur); return CU_N2 * ((double)i1 * i1 - (double)sc_cur * sc_cur); }
+    case SC_MBUILD: { if (sc_cur >= n) return CU_IMU; const int i1 = bp_end(n, sc_cur); return CU_N2 * ((double)i1 * i1 - (double)sc_cur * sc_cur); }
+#else
     case SC_BASE: return CU_N2 * n * n;
+#endif
+#if PIPE_LAIMU
+    case SC_BIMU: return sc_cur < nfr ? CU_IMU : 0;
+#endif
     case SC_SOLVE: return CU_SOLVE * sc_n * sc_n + CU_SOLC;
+#if !(BASE_SPLIT && BASE_FUSE)
     case SC_MBUILD: return CU_N2 * n * n + CU_IMU;
+#endif
     case SC_MPREP: return cu_mprep(n);
     case SC_DROP0: return cu_mprep(n) + CU_DRC / 2;
     default: return 0;
@@ -3156,7 +4011,21 @@ static void sc_work(double target) {   // run units until the estimated work rea
         sc_log[st0] += sc_done - d0;
     }
 }
+#ifndef PIPE_VBAL
+#define PIPE_VBAL 0              // 1 (PIPE_BAL, PIPE_VALVE): the frame before a cycle's last adds a frame (up to PIPE_VMAX) instead of
+#endif                           //   balancing above the level when the last frame would still exceed PIPE_VBCAP
+#ifndef PIPE_VBCAP
+#define PIPE_VBCAP PIPE_VCAP
+#endif
+#ifndef PIPE_NCUM
+#define PIPE_NCUM 0              // 1: a middle frame's chain target is its own share (level - fixed work), not cumulative over the cycle
+#endif
+#ifndef PIPE_BAL
+#define PIPE_BAL 0               // 1: the frame before a cycle's last keeps working while it stays below the larger of the planned
+#endif                           //   level and what the last frame would then have to do (balance the two frames; a large unit
+                                 //   is started when that lowers the larger of the two)
 static void sc_unit() {
+    PM(20 + sc_st);
     {
         switch (sc_st) {
         case SC_BASE: {   // zero, prior (then one unit per IMU factor)
@@ -3167,9 +4036,17 @@ static void sc_unit() {
             add_prior();
 #endif
 #endif
+#if BASE_SPLIT && BASE_FUSE
+            {   if (sc_cur == 0) imu_cost = 0;
+                const int i1 = bp_end(n, sc_cur); base_prior_rows(n, sc_cur, i1);
+                sc_done += CU_N2 * ((double)i1 * i1 - (double)sc_cur * sc_cur); sc_cur = i1;
+                if (sc_cur < n) break; }
+            sc_st = SC_BIMU; sc_cur = 1; break; }
+#else
             imu_cost = 0;
             base_prior(n);
             sc_done += CU_N2 * n * n; sc_st = SC_BIMU; sc_cur = 1; break; }
+#endif
         case SC_BIMU:
             if (sc_cur < nfr) { add_imu(sc_cur); sc_cur++; sc_done += CU_IMU; break; }
             add_unary();
@@ -3182,6 +4059,9 @@ static void sc_unit() {
             for (; sc_cur < MAX_WF; sc_cur++) if (wf_usable(wf[sc_cur])) break;
             if (sc_cur >= MAX_WF) { sc_st = SC_DAMP; break; }
             sc_done += cu_feat(wf[sc_cur]);
+#if EDGE
+            if (FUEL_CNT) { const int m = feat_m(wf[sc_cur]); fc_fu++; fc_fm2 += m * m; fc_fe += wf[sc_cur].edge; }
+#endif
             if (!add_feature(sc_cur)) wf[sc_cur].lam_ok = false;
             sc_cur++; break;
         case SC_DAMP:
@@ -3197,7 +4077,15 @@ static void sc_unit() {
 #endif
             for (int i = 0; i < sc_n; i++) { HH(i, i) += LM_REL * HH(i, i) + 1e-9; dxs[i] = -gs[i]; }
 #if SKYLINE
-            sky_build(); sc_done += CU_SKYB * sc_n * sc_n;
+#if SKY_FAST
+            skf_build();
+#else
+            sky_build();
+#endif
+            sc_done += CU_SKYB * sc_n * sc_n;
+#if SKY_COST
+            sc_total += sk_tot - sk_plan; sk_plan = sk_tot; if (sk_dense > 0) sk_ratio = sk_tot / sk_dense;
+#endif
 #endif
 #ifdef PROF_CHOL
             {   static double T[NX * NX]; for (int i = 0; i < sc_n; i++) vcopy(T + i * NX, Hs + i * NX, i + 1);
@@ -3212,11 +4100,21 @@ static void sc_unit() {
         case SC_CHOL:
             if (!pipe_ok) { sc_st = SC_SOLVE; break; }
             if (sc_cur >= sc_n) { sc_st = SC_SOLVE; break; }
+#if SKYLINE && SKY_FAST
+            {   bool ok = true; const double c = skf_col(sc_cur, ok);
+                sc_done += SKY_COST ? c : cu_col(sc_n, sc_cur);
+                if (!ok) { st_fail++; pipe_ok = false; } }
+#else
+#if SKYLINE && SKY_COST
+            sc_done += sk_cc[sc_cur];
+#else
             sc_done += cu_col(sc_n, sc_cur);
+#endif
 #if SKYLINE
             if (!sky_col(sc_cur)) { st_fail++; pipe_ok = false; }
 #else
             if (!chol4r<NX>(Hs, sc_n, sc_cur, sc_cur + 1)) { st_fail++; pipe_ok = false; }
+#endif
 #endif
             sc_cur++; break;
         case SC_SOLVE: {
@@ -3226,10 +4124,12 @@ static void sc_unit() {
                 int nfeat = 0; for (int w = 0; w < MAX_WF; w++) nfeat += fb_on[w];
                 const double out_px = (OUT_LOW_N > 0 && nfeat < OUT_LOW_N) ? OUT_PX_LOW : OUTPX_;
                 if (MAH) mah_store(n);
-#if SKYLINE
+#if SKYLINE && SKY_FAST
+                skf_solve(dxs);
+#elif SKYLINE
                 sky_solve(dxs);
 #else
-                chol_solve(Hs, n, NX, dxs);
+                if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
 #endif
                 for (int i = 0; i < n && ok; i++) if (!std::isfinite(dxs[i])) { st_fail++; ok = false; }
                 if (ok) {
@@ -3247,8 +4147,16 @@ static void sc_unit() {
             mc_valid = mc_on && ok; mc_on = false;
             sc_solve_done(ok); break; }
         case SC_MBUILD: {   // marg_build in units: prior and IMU factor 0-1 first, then one feature per unit
-            const int n = NSYS(); sc_done += CU_N2 * n * n + CU_IMU;
+            const int n = NSYS();
+#if BASE_SPLIT && BASE_FUSE
+            if (sc_cur < n) {   // prior copy in row chunks, then the IMU factor 0-1 and the rest as one unit
+                const int i1 = bp_end(n, sc_cur); base_prior_rows(n, sc_cur, i1);
+                sc_done += CU_N2 * ((double)i1 * i1 - (double)sc_cur * sc_cur); sc_cur = i1; break; }
+            sc_done += CU_IMU;
+#else
+            sc_done += CU_N2 * n * n + CU_IMU;
             base_prior(n);
+#endif
             add_imu(1);
             { const int keep = nfr; nfr = 1; add_unary(); nfr = keep; }
             add_map_factors(0, 1);
@@ -3303,6 +4211,17 @@ static void sc_unit() {
     }
 }
 static double sc_fixed_prev[4] = {6e5, 6e5, 6e5, 6e5}, sc_level = 0, sc_target = 0;
+static void sc_work_bal(double fx, double level) {
+    const double d0 = sc_done, fl = sc_fixed_prev[2];
+    while (sc_st != SC_DONE) {
+        const double a = fx + (sc_done - d0), B = fl + (sc_total - sc_done), u = sc_next_cost();
+        const double lim = level > B ? level : B;   // a unit is started when this frame then stays below the last frame's load before it
+        if (a + u > lim) break;
+        const int st0 = sc_st; const double dd = sc_done;
+        sc_unit();
+        sc_log[st0] += sc_done - dd;
+    }
+}
 static double sc_frac(int ph) {
     if (ph >= PIPE - 1) return 1e300;
     const double f[3] = {PIPE_F0, PIPE >= 4 ? PIPE_F1 : PIPE_F1, PIPE_F2};
@@ -3310,19 +4229,39 @@ static double sc_frac(int ph) {
 }
 static void step_sched(const double* imu, int32_t nimu, double* out) {
     for (int i = 0; i <= SC_DONE; i++) sc_log[i] = 0;
+    if (FUEL_CNT) { fc_lk = fc_lke = fc_trk = fc_mscan = fc_mvis = fc_mchk = fc_mcand = fc_cut = fc_tri = fc_fu = fc_fm2 = fc_fe = 0; }
     const long c0 = st_cells, m0 = st_map_try, d0 = st_det, cf0 = st_cfull;
+    PM(1);
     if (pipe_ph == 0 && sc_st != SC_DONE) sc_work(1e300);   // never happens with the last frame finishing the chain
     {   const Frame& N = fr[nfr - 1];
         if (!pp_on) { pre_reset(pp, N.bg, N.ba); pp_on = true; pp_dR_last = eye3(); }
         const double t_before = t_last;
+#if IMU_PAIR
+        double acc[6]; double adt = 0; int an = 0;   // IMU_PAIR: two consecutive samples averaged into one preintegration step
+#endif
         for (int k = 0; k < nimu; k++) {
             const double* r = imu + 7 * k;
             const double dt = r[0] - t_last;
             if (dt <= 0 || dt > 0.1) { t_last = r[0] > t_last ? r[0] : t_last; continue; }
             t_last = r[0];
+#if IMU_PAIR
+            if (an == 0) { for (int i = 0; i < 6; i++) acc[i] = r[1 + i]; adt = dt; an = 1; }
+            else { double m[6]; for (int i = 0; i < 6; i++) m[i] = 0.5 * (acc[i] + r[1 + i]);
+#if IMU_PAIR >= 2
+                {   // the second sample's specific force in the pair's first frame (first order: rotated by the first gyro step)
+                    double th[3], a2[3]; for (int i = 0; i < 3; i++) { th[i] = (acc[3 + i] - pp.bg0[i]) * adt; a2[i] = r[1 + i] - pp.ba0[i]; }
+                    m[0] += 0.5 * (th[1] * a2[2] - th[2] * a2[1]); m[1] += 0.5 * (th[2] * a2[0] - th[0] * a2[2]); m[2] += 0.5 * (th[0] * a2[1] - th[1] * a2[0]);
+                }
+#endif
+                pre_add(pp, adt + dt, m); an = 0; }
+#else
             pre_add(pp, dt, r + 1);
+#endif
             for (int i = 0; i < 3; i++) w_last[i] = r[4 + i] - N.bg[i];
         }
+#if IMU_PAIR
+        if (an) pre_add(pp, adt, acc);
+#endif
         if (t_last > t_before) frame_dt = t_last - t_before;
     }
     const M3 dRi = mmul(mtr(pp_dR_last), pp.dR); pp_dR_last = pp.dR;
@@ -3344,7 +4283,9 @@ static void step_sched(const double* imu, int32_t nimu, double* out) {
 #ifdef PROF_COPY
     {   static Feat sv[FEAT_N]; std::memcpy(sv, feats, sizeof feats); std::memcpy(feats, sv, sizeof feats); }
 #endif
+    PM(2);
     track(Rcc);
+    PM(3);
     if (pipe_ph == 0) {
         Frame F; predict_frame(fr[nfr - 1], pp, F);
         F.serial = frame_no; F.t = t_last; F.span = pp.T > 0 ? pp.T : PIPE * frame_dt; F.zv = false; F.mo_n = 0;
@@ -3375,8 +4316,13 @@ static void step_sched(const double* imu, int32_t nimu, double* out) {
             if (!triangulate(Fw) && DPF_SIG > 0 && DPF_INIT && Fw.nobs >= DPF_MINOBS) { Fw.lam = std::exp(-DPF_LZ(Fw)); Fw.lam_ok = true; }
         }
         pipe_kf = nfr < 3 || second_newest_is_kf();
+        PM(4);
         map_search();
+        PM(9);
         pipe_F = F; pipe_ok = true;
+#ifndef __wasm__
+        if (std::getenv("VINS_CELOG")) std::fprintf(stderr, "CE %d %.0f %.0f %d %d %d\n", frame_no, sc_total, sc_done, (int)sc_marg, (int)pipe_kf, nfr);
+#endif
         sc_start();
     }
     const int last_ph = PIPE_SCHED == 2 ? sc_len - 1 : PIPE - 1;
@@ -3384,21 +4330,33 @@ static void step_sched(const double* imu, int32_t nimu, double* out) {
     if (PIPE_SCHED == 1) sc_work(sc_frac(pipe_ph));
     Frame Fc; predict_frame(fr[nfr - 1], pp, Fc);
     if (pipe_ph == 0) Fc = fr[nfr - 1];
+    PM(5);
     pipe_templates(Fc.R);
+    PM(6);
     if (det_here) { det_obs = pipe_ph == 0; detect(); det_obs = true; }
+    PM(7);
     if (PIPE_SCHED == 2) {   // fixed work of this frame first, then the chain up to a common level
         int na = 0; for (int i = 0; i < FEAT_N; i++) na += feats[i].active;
         const double fx_k = (pipe_ph == 0 ? CU_PH0 : (pipe_ph == last_ph ? CU_PHL : CU_MID)) + CU_TRACK * na
-                          + CU_CELL * (st_cells - c0) + CU_CFULL * (st_cfull - cf0) + CU_SEARCH * (st_map_try - m0) + CU_DET * (st_det - d0);
+                          + CU_CELL * (st_cells - c0) + CU_CFULL * (st_cfull - cf0) + CU_SEARCH * (st_map_try - m0) + CU_DET * (st_det - d0)
+#if PIPE_FXM
+                          + CU_LK * fc_lk + CU_LKE * fc_lke + CU_TRI * fc_tri + CU_MSCAN * fc_mscan
+#endif
+                          ;
         if (pipe_ph == 0) {   // cycle length and per-frame level (fixed work of later frames as in the previous cycle)
             int len = PIPE;
             if (PIPE_FXP) {   // later frames' fixed work: at least what the current track count implies (start-up: tracks grow)
-                const double m1 = CU_MID + CU_TRACK * na, m2 = CU_PHL + CU_TRACK * na;
+#if PIPE_FXM
+                const double lkw = CU_LK * fc_lk + CU_LKE * fc_lke;   // later frames track about as many patches
+#else
+                const double lkw = 0;
+#endif
+                const double m1 = CU_MID + CU_TRACK * na + lkw, m2 = CU_PHL + CU_TRACK * na + lkw;
                 if (sc_fixed_prev[1] < m1) sc_fixed_prev[1] = m1; if (sc_fixed_prev[2] < m2) sc_fixed_prev[2] = m2;
             }
             for (;;) {
                 sc_level = (sc_total + fx_k + (len - 2) * sc_fixed_prev[1] + sc_fixed_prev[2] + PIPE_RES) / len;
-                if (sc_level <= PIPE_CAP || len >= PIPE_MAX) break;
+                if (sc_level <= PIPE_CAP || len >= (sc_marg ? PIPE_MAXM : PIPE_MAX)) break;
                 len++;
             }
 #if PIPE_LX
@@ -3418,14 +4376,47 @@ static void step_sched(const double* imu, int32_t nimu, double* out) {
                              na, st_cells - c0, st_cfull - cf0, st_map_try - m0, st_det - d0, (int)sc_marg, nfr, nwf, nob); }
 #endif
         }
-        const int role = pipe_ph == 0 ? 0 : (pipe_ph == sc_len - 1 ? 2 : 1);
+        int role = pipe_ph == 0 ? 0 : (pipe_ph == sc_len - 1 ? 2 : 1);
+#if PIPE_VALVE
+        if (role == 2 && sc_len < PIPE_VMAX && sc_st != SC_DONE && fx_k + (sc_total - sc_done) > PIPE_VCAP) {
+            // the remainder does not fit this frame: one more frame; this one does about half (same fixed work next frame)
+            sc_len++; role = 1; st_valve++;
+            double b = 0.5 * (sc_total - sc_done); if (fx_k + b > PIPE_VCAP) b = PIPE_VCAP - fx_k; if (b < 0) b = 0;
+            sc_fixed_prev[1] = fx_k;
+            const double tgt = sc_done + b;
+            while (sc_st != SC_DONE && sc_done < tgt) {
+                if (sc_done + sc_next_cost() > tgt + PIPE_VLA) break;
+                const int st0 = sc_st; const double d0 = sc_done;
+                sc_unit();
+                sc_log[st0] += sc_done - d0;
+            }
+            sc_target = sc_done;
+        } else
+#endif
+        {
         sc_fixed_prev[role] = fx_k;
         double b = sc_level - fx_k; if (b < 0) b = 0;
+#if PIPE_NCUM
+        sc_target = sc_done + b;   // this frame's share only: an earlier frame's shortfall moves to the cycle's last frames
+#else
         sc_target += b;
+#endif
+#if PIPE_VBAL
+        if (PIPE_BAL && pipe_ph == sc_len - 2 && sc_len < PIPE_VMAX && sc_st != SC_DONE
+            && sc_fixed_prev[2] + (sc_total - (sc_target > sc_done ? sc_target : sc_done)) > PIPE_VBCAP) {
+            sc_len++; st_valve++; sc_work(sc_target);   // after this frame's share the last frame would exceed PIPE_VBCAP: one more frame
+        } else
+#endif
+        if (PIPE_BAL && pipe_ph == sc_len - 2) { sc_work_bal(fx_k, sc_level); sc_target = sc_done; }
+        else
         sc_work(pipe_ph == sc_len - 1 ? 1e300 : sc_target);
+        }
+        PM(8);
         predict_frame(fr[nfr - 1], pp, Fc); if (pipe_ph == 0) Fc = fr[nfr - 1];
     }
-    if (pipe_ph == last_ph) { map_create_at(Fc); marg_now = false; }
+    PM(10);
+    if (pipe_ph == (PIPE_VALVE ? sc_len - 1 : last_ph)) { map_create_at(Fc); marg_now = false; }
+    PM(11);
     output_frame(Fc, out);
 #ifdef VCNT
     { int na = 0, ne = 0; for (int i = 0; i < FEAT_N; i++) if (feats[i].active) { na++; if (feats[i].edge) ne++; } out[7] = na; out[8] = ne; out[9] = FEAT_N; }
@@ -3454,9 +4445,14 @@ static void step_sched(const double* imu, int32_t nimu, double* out) {
         out[7] = pipe_ph + 10 * sc_len; out[8] = fxd; out[9] = ch; out[10] = sc_level; out[11] = na + 100 * (double)(st_cells - c0) + 10000 * (double)(st_cfull - cf0); out[12] = (double)(st_map_try - m0) + 10 * (double)sc_marg; }
 #endif
 #ifndef __wasm__
+    if (FUEL_CNT && std::getenv("VINS_FCLOG")) { int nm = 0; for (int i = 0; i < (MAP ? MAP_N : 1); i++) nm += MAP ? mp[i].used : 0;
+        std::fprintf(stderr, "FC %d %ld %ld %ld %ld %ld %ld %ld %ld %d %d %ld %ld %ld %ld\n", frame_no, fc_lk, fc_lke, fc_trk, fc_cut, fc_mscan, fc_mvis, fc_mchk, fc_mcand, nm, sc_len, fc_tri, fc_fu, fc_fm2, fc_fe); }
     if (std::getenv("VINS_SCLOG")) { int na = 0; for (int i = 0; i < FEAT_N; i++) na += feats[i].active;
         std::fprintf(stderr, "SC %d %d %d %ld %ld %ld %ld", frame_no, pipe_ph, na, st_cells - c0, st_map_try - m0, st_det - d0, st_cfull - cf0);
         for (int i = 0; i < SC_DONE; i++) std::fprintf(stderr, " %.0f", sc_log[i]); std::fprintf(stderr, "\n"); }
+#endif
+#if MANHATTAN
+    if (MH_PIPE) manhattan_step();   // heading votes in the scheduled pipeline too (the solve chain already adds the factors)
 #endif
     pipe_ph = (pipe_ph + 1) % (PIPE_SCHED == 2 ? sc_len : PIPE);
 }
@@ -3556,6 +4552,12 @@ static void step_pipe(const double* imu, int32_t nimu, double* out) {
 
 extern "C" {
 VIOBENCH_EXPORT(abi_version) int32_t abi_version(void) { return VIOBENCH_ABI_VERSION; }
+#ifndef RES640
+#define RES640 0                 // 1: ask for 640x480 frames (pixel-unit settings must be scaled at build time)
+#endif
+#if RES640
+VIOBENCH_EXPORT(frame_width) int32_t frame_width(void) { return 640; }
+#endif
 VIOBENCH_EXPORT(alloc) void* alloc(uint32_t size) { return std::malloc(size); }
 VIOBENCH_EXPORT(init) int32_t init(const char* cfg, uint32_t n) {
     W = (int)num_after(cfg, n, "\"width\"", 320); H = (int)num_after(cfg, n, "\"height\"", 240);
@@ -3575,7 +4577,7 @@ VIOBENCH_EXPORT(init) int32_t init(const char* cfg, uint32_t n) {
     std::memset(feats, 0, sizeof feats); std::memset(cool, 0, sizeof cool); std::memset(wf, 0, sizeof wf);
     for (int i = 0; i < FEAT_N; i++) feats[i].wf = -1;
     ie_a2 = ie_g2 = 0; ie_n = 0; ie_have = false; ie_bias_done = false; sa2 = SIG_ACC * SIG_ACC; sg2 = SIG_GYR * SIG_GYR;
-    dpf_lz0 = std::log(DPF_Z0); imu_prev_ok = false;
+    dpf_lz0 = std::log(DPF_Z0); imu_prev_ok = false; fl_f0 = 0.0; fl_ok = false;
 #if MANHATTAN
     mh_C = mh_S = mh_W = 0; mh_ref_ok = mh_basis = false;
 #endif
@@ -3583,7 +4585,13 @@ VIOBENCH_EXPORT(init) int32_t init(const char* cfg, uint32_t n) {
     pp_on = false; pipe_ph = 0; pipe_ok = false; det_obs = true;
 #if PIPE_SCHED
     sc_st = SC_DONE; sc_len = PIPE;
+#ifdef PIPE_FX0
+    for (int i = 0; i < 4; i++) sc_fixed_prev[i] = PIPE_FX0;   // planner's first guess of later frames' fixed work (default 6e5)
 #endif
+#endif
+#endif
+#if NOISE_ADAPT
+    na_sigma = -1.0f; na_dms = 0.0f; na_dpt = 0.0f; na_dmr = 0.0f; na_n = 0; na_sigf = 1.0;
 #endif
     nfr = 0; frame_no = 0; started = false; map_rr = 0; n_map_cand = 0; for (int i = 0; i < (MAP ? MAP_N : 1); i++) mp[i].used = false; depth_avg = 2.5; v2_avg = 0.25; n_resets = 0; last_reset_frame = -100000; det_rr = 0;
     return VIOBENCH_STATUS_OK;
@@ -3625,7 +4633,15 @@ static double aug_gauss() {   // xorshift64* + Box-Muller (host augmentation onl
 }
 #endif
 VIOBENCH_EXPORT(step) int32_t step(double t, const uint8_t* frame, const double* imu, int32_t nimu, double* out) {
+#ifndef __wasm__
+    if (frame_no == 1199 && std::getenv("VINS_MAPSTATS")) std::fprintf(stderr, "mapstats made %ld try %ld hit %ld out %ld\n", st_map_made, st_map_try, st_map_hit, st_map_out);
+#endif
+    PM(0);
     img = frame;
+#if NOISE_ADAPT
+    if (frame_no % NOISE_ADAPT == 0) noise_update();
+    na_on = !(NA_FAST_ONLY && v2_avg < KF_SLOW_V * KF_SLOW_V);
+#endif
 #ifndef __wasm__
     if (!aug_init) {   // VINS_AUG="k_noise,k_bias,seed": IMU white noise and bias turn-on scaled to k x the nominal (training only)
         aug_init = true;
@@ -3799,6 +4815,7 @@ VIOBENCH_EXPORT(step) int32_t step(double t, const uint8_t* frame, const double*
     // templates of the live tracks, detection
     for (int i = 0; i < FEAT_N; i++) {
         Feat& f = feats[i]; if (!f.active) continue;
+        FC(fc_cut);
         if (!cut_template(f)) { f.active = false; if (f.wf >= 0) wf[f.wf].live = -1; f.wf = -1; continue; }
         f.hx[frame_no & 15] = f.x; f.hy[frame_no & 15] = f.y;
     }

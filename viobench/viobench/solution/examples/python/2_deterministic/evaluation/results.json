@@ -1,0 +1,39 @@
+{
+  "episodes": [
+    {
+      "tercile": "bottom",
+      "rank": 6,
+      "key": "sim-ProcTHOR-Train-192-0024",
+      "duration_s": 5.95,
+      "motion_rms_acceleration_m_s2": 0.1279094524418132,
+      "unaligned_mean_error_m": 0.07749036548570591,
+      "unaligned_ate_rmse_m": 0.11382903249479315,
+      "sim3_ate_rmse_m": 0.03824006235661708
+    },
+    {
+      "tercile": "middle",
+      "rank": 16,
+      "key": "sim-ProcTHOR-Train-192-0023",
+      "duration_s": 5.95,
+      "motion_rms_acceleration_m_s2": 0.15127158321190706,
+      "unaligned_mean_error_m": 0.20652676375087956,
+      "unaligned_ate_rmse_m": 0.24127323044085697,
+      "sim3_ate_rmse_m": 0.06445373255791177
+    },
+    {
+      "tercile": "top",
+      "rank": 26,
+      "key": "sim-ProcTHOR-Train-192-0016",
+      "duration_s": 5.95,
+      "motion_rms_acceleration_m_s2": 0.17158800744459776,
+      "unaligned_mean_error_m": 0.11967895326646885,
+      "unaligned_ate_rmse_m": 0.13686630475960018,
+      "sim3_ate_rmse_m": 0.07349580234267582
+    }
+  ],
+  "means": {
+    "unaligned_mean_error_m": 0.13456536083435144,
+    "unaligned_ate_rmse_m": 0.16398952256508345,
+    "sim3_ate_rmse_m": 0.05872986575240156
+  }
+}

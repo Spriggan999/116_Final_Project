@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/var/tmp/hyperdrone-eecs116-aaq/recordings/run-e9de1b036c234f5cab0d52b08375fdf5/batch-000028/rollout_s112_e000.npz",
+    "sha256": "7e7504a96128a17f2fe02a57f38663bd1ce28064e4b38174b97de74c14fa23cd",
+    "scene_id": 112,
+    "patches": 217,
+    "windows": 10,
+    "fov_degrees": 63.781662,
+    "actual_capture_times": true
+  },
+  {
+    "path": "/var/tmp/hyperdrone-eecs116-aaq/recordings/run-e9de1b036c234f5cab0d52b08375fdf5/batch-000028/rollout_s113_e000.npz",
+    "sha256": "e551f6fd9d79e97e33f3d359fe062c68d2a12894e86174005186fa2bec287fd4",
+    "scene_id": 113,
+    "patches": 409,
+    "windows": 23,
+    "fov_degrees": 63.781662,
+    "actual_capture_times": true
+  },
+  {
+    "path": "/var/tmp/hyperdrone-eecs116-aaq/recordings/run-e9de1b036c234f5cab0d52b08375fdf5/batch-000028/rollout_s114_e000.npz",
+    "sha256": "e2480bcc1b23e5fe0666d29c6dce96d96753d1c91caaea17326adad9a5af03ed",
+    "scene_id": 114,
+    "patches": 123,
+    "windows": 4,
+    "fov_degrees": 63.781662,
+    "actual_capture_times": true
+  },
+  {
+    "path": "/var/tmp/hyperdrone-eecs116-aaq/recordings/run-e9de1b036c234f5cab0d52b08375fdf5/batch-000028/rollout_s115_e000.npz",
+    "sha256": "4598bfa5b034f680e137278c95ab39734155bea82bdeeeecc20047e08698d51c",
+    "scene_id": 115,
+    "patches": 656,
+    "windows": 29,
+    "fov_degrees": 63.781662,
+    "actual_capture_times": true
+  }
+]

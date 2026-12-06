@@ -1,0 +1,66 @@
+{
+  "strategy": "fixed_dataset",
+  "models": {
+    "patch_quality": {
+      "epochs": 76,
+      "best_epoch": 36,
+      "stop_reason": "validation_plateau",
+      "initial_validation_loss": 0.7514277945441202,
+      "validation_loss": 0.526801720068124,
+      "train_samples": 27167,
+      "validation_samples": 5392
+    },
+    "patch_tracker": {
+      "epochs": 127,
+      "best_epoch": 87,
+      "stop_reason": "validation_plateau",
+      "initial_validation_loss": 0.13444995910552449,
+      "validation_loss": 0.10975035407556379,
+      "train_samples": 19257,
+      "validation_samples": 4065
+    },
+    "measurement_confidence": {
+      "epochs": 195,
+      "best_epoch": 163,
+      "stop_reason": "validation_plateau",
+      "initial_validation_loss": 1.5403590202331543,
+      "validation_loss": 0.9202917218208313,
+      "train_samples": 1672,
+      "validation_samples": 354
+    },
+    "compute_controller": {
+      "epochs": 318,
+      "best_epoch": 278,
+      "stop_reason": "validation_plateau",
+      "initial_validation_loss": 1.3515732288360596,
+      "validation_loss": 0.414934366941452,
+      "train_samples": 1640,
+      "validation_samples": 346
+    },
+    "translation_scale": {
+      "epochs": 99,
+      "best_epoch": 99,
+      "stop_reason": "validation_plateau",
+      "initial_validation_loss": 0.031589195132255554,
+      "validation_loss": 0.015989528968930244,
+      "train_samples": 1442,
+      "validation_samples": 282
+    }
+  },
+  "stop_reason": "validation_plateau",
+  "dataset_sha256": "6943c355887b40dcfcee017549483e7ddd737893d9c035db0017aca6d287101c",
+  "train_trace_counts": {
+    "patch": 27167,
+    "window": 1672,
+    "control": 1640
+  },
+  "validation_trace_counts": {
+    "patch": 5392,
+    "window": 354,
+    "control": 346
+  },
+  "criterion": {
+    "patience": 40,
+    "min_delta": 0.0001
+  }
+}
