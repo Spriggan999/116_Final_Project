@@ -1,0 +1,26 @@
+<section id="fuelmodel" class="dark">
+<p class="eyebrow">PART 3 · THREE IMPROVEMENTS</p>
+<h2>One insight: count instructions, not maths</h2>
+<div class="row" style="gap:48px">
+<div class="col grow">
+<div class="codebox">
+<p class="code">local.get  acc</p>
+<p class="code">local.get  row</p>
+<p class="code">i32.const  3424   <span style="color:#F2A65A">← address add, not folded</span></p>
+<p class="code">i32.add</p>
+<p class="code">v128.load</p>
+<p class="code">local.get  b</p>
+<p class="code">f64x2.mul         <span style="color:#8FB0F2">← the actual work</span></p>
+<p class="code">f64x2.add</p>
+<p class="code">local.set  acc</p>
+</div>
+<p class="note">One row of the original Cholesky inner loop: 4.3 fuel per multiply-add, mostly bookkeeping. memset and memcpy cost 1 fuel per byte.</p>
+</div>
+<div class="col" style="width:640px;gap:20px">
+<div class="card" style="padding:28px 32px;gap:10px"><h3 style="font-size:32px">1 · Compiler and memory</h3><p class="ct" style="font-size:26px">Two flags fold addresses and unroll loops; own SIMD memset and memcpy. −20% mean fuel.</p></div>
+<div class="card" style="padding:28px 32px;gap:10px"><h3 style="font-size:32px">2 · Exact SIMD kernels</h3><p class="ct" style="font-size:26px">Cholesky, detection, prior, features, LK: bit-identical. About −20% more.</p></div>
+<div class="card" style="padding:28px 32px;gap:10px"><h3 style="font-size:32px">3 · Recalibrated scheduler</h3><p class="ct" style="font-size:26px">The planner learns the new costs: worst frame 1.89M → 1.71M.</p></div>
+</div>
+</div>
+<aside>The disassembly showed most fuel going to stack-machine bookkeeping, so all three improvements attack instruction count, not the algorithm. Improvements 1 and 2 keep outputs bit-identical, so accuracy cannot move. Improvement 3 changes when work runs, which is what lets the savings show up in the worst frame.</aside>
+</section>

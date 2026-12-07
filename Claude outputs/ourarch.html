@@ -1,0 +1,15 @@
+<section id="ourarch" style="gap:32px">
+<p class="eyebrow">PART 2 · OUR ARCHITECTURE · 1/2</p>
+<h2>vins_fast: VINS-Mono reshaped for a fuel budget</h2>
+<table style="font-size:30px">
+<tr><th style="width:18%">Part</th><th style="width:34%">VINS-Mono</th><th style="width:48%">vins_fast (x155)</th></tr>
+<tr><td>Window</td><td>10 keyframes + newest, biases per frame</td><td>11 frames, one gyro and one accel bias shared: 107 states instead of 167</td></tr>
+<tr><td>Start-up</td><td>SfM + visual-inertial alignment</td><td>None: wide priors and a log-depth prior, so flights can start moving</td></tr>
+<tr><td>Features</td><td>Corners</td><td>Corners + edgelets on faint, corner-free walls</td></tr>
+<tr><td>Loop closure</td><td>Bag of words + pose graph</td><td>Relocalization map: fixed 3D points found again by NCC</td></tr>
+<tr><td>Solver</td><td>Several iterations, every frame</td><td>One Gauss-Newton step per cycle, spread over 2–4 frames by a scheduler</td></tr>
+<tr><td>Code</td><td>C++ on a CPU</td><td>Rewritten for the instruction counter: Part 3’s three improvements</td></tr>
+</table>
+<p class="note">The first five rows are Yash’s vins_pipe_edge: 0.436 m at 2.77M fuel on our 32 fast flights, 8% area on the server. Our work starts from there.</p>
+<aside>Part 2 is the architecture we actually ship. Everything except the last row was already in Yash’s vins_pipe_edge: shared biases, no SfM start, edgelets, the relocalization map and the pipelined solve. Our contribution is the last row, and it is what Part 3 is about. The next slide shows the scheduler, because improvement 3 changes it.</aside>
+</section>

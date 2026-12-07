@@ -1,0 +1,20 @@
+<section id="overview">
+<p class="eyebrow">PART 1 · THE VINS ARCHITECTURE · 1/4</p>
+<h2>VINS-Mono: camera and IMU fused in one sliding window</h2>
+<div class="row" style="gap:24px;align-items:stretch">
+<div class="col" style="flex:1;gap:24px">
+<div class="box"><p class="bt">Visual front end</p><p class="bx">Camera at 20 Hz: detect corners, track them frame to frame (KLT), reject outliers.</p></div>
+<div class="box"><p class="bt">IMU preintegration</p><p class="bx">200 Hz gyro and accel samples, summed into one relative-motion factor per frame pair, with bias Jacobians.</p></div>
+</div>
+<x-shape kind="arrow-right" class="arr"></x-shape>
+<div class="box hi" style="flex:1.2"><p class="bt">Sliding-window optimization</p><p class="bx">States: pose, velocity and biases of the last keyframes plus the newest frame.</p><p class="bx">Factors: reprojection of every tracked feature, IMU between frames, a prior from removed frames.</p><p class="bx">Solved by Gauss-Newton; features eliminated by Schur complement.</p></div>
+<x-shape kind="arrow-right" class="arr"></x-shape>
+<div class="col" style="flex:1;gap:24px">
+<div class="box"><p class="bt">Marginalization</p><p class="bx">Oldest keyframe folded into the prior; a non-keyframe is dropped.</p></div>
+<div class="box"><p class="bt">Loop closure</p><p class="bx">Re-find old places to pull drift back.</p></div>
+<div class="box"><p class="bt">Output</p><p class="bx">Pose and velocity every frame.</p></div>
+</div>
+</div>
+<p class="note">Reference design: VINS-Mono (Qin, Li and Shen, IEEE T-RO 2018). Part 1 is the standard design; Part 2 is what our build changes.</p>
+<aside>Part 1 is VINS as published. Two sensors feed one estimator: the camera gives feature tracks, the IMU gives preintegrated motion between frames. A window of recent keyframes is optimized jointly, and old frames are not thrown away but folded into a prior. The next three slides go one level deeper: states and factors, the front end, the back end.</aside>
+</section>
