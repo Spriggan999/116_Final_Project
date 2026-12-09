@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+cd /var/tmp/realism-94445/proxy
+bash tools/bens.sh wasm dk_mf48c 6.0f "-DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DMAX_FEATS=40 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DSIG_PX=0.8 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DWIN=13 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DMAX_FEATS=48 -DPIPE_CAP=1.265e6 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3"
+bash tools/bens.sh host dk_mf48c 6.0f "-DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DMAX_FEATS=40 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DSIG_PX=0.8 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DWIN=13 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DMAX_FEATS=48 -DPIPE_CAP=1.265e6 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3"
+bash tools/bens.sh wasm dk_ref 6.0f "-DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DMAX_FEATS=40 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DSIG_PX=0.8 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DWIN=13 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3" "-DDPF_Z0=2.6 -DDKF=1 -DDKF_SQ=0.01 -DDKF_SR=0.3"
+bash tools/sbv.sh dk_mf48c dk_ref
+echo BWIN DONE

@@ -1,0 +1,16 @@
+# teacher S v2 (~5.9 M parameters): v1 architecture + metric-scale fixes for the downstream depth prior.
+# Changes vs teacher-s-v1 (configs/teacher-s-main.yaml):
+#   data: pinned snapshot recovery/main-teacher-v2.json (d8d56190: more TA forest/warehouse envs, MidAir) -> more large-depth outdoor samples
+#   loss.w.depth_scale: per-image |mean ln metric-depth error| (the per-flight scale bias the depth prior needs)
+#   loss.w.depth_tc + model.decode_frame2: frame-1 depth moved by the GT pose must match frame-2 depth (temporal scale consistency)
+#   model.pose_epi: depth-free epipolar direction (parallax-weighted, detached eigen-solve) blended into the GN pose by a learned gate
+#   intrinsics conditioning: already present (log focal + ray map into the depth head; crop_scale zoom varies the focal)
+#   20k steps (v1 plateaued at ~11-14k of a 30k schedule).
+name: teacher-s-v2
+group: teacher
+data: {kind: real, index: /var/tmp/realism-94445/enc/recovery/main-teacher-v2.json, batch_size: 32, workers: 4, real_frac: 0.25, train_domains: [room, warehouse, forest], loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+encoder: {name: convnext, dims: [40, 80, 160, 320], depths: [2, 2, 6, 2], drop_path: 0.0}
+model: {dec_dim: 64, head_dim: 64, attn_dim: 96, pose_dim: 96, emb_img: 128, corr8_dim: 64, corr4_dim: 32, flow_hid: 64, pose_v: 3, fine: true, decode_frame2: true, pose_epi: true}
+loss: {w: {flow: 0.25, depth_scale: 1.0, depth_tc: 1.0}}
+train: {total_steps: 20000, warmup: 1000, lr: 1.0e-3, val_every: 1000, val_batches: 12, heldout_batches: 6, ckpt_minutes: 1, amp_dtype: bf16}

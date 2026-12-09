@@ -1,0 +1,123 @@
+--- accuracy2/srcfc/solution.cpp	2026-12-05 13:49:46.304876704 -0800
++++ takeoff/src/solution.cpp	2026-12-05 17:55:26.598417251 -0800
+@@ -1270,6 +1270,9 @@
+ #endif
+ static double imu_prev[6]; static bool imu_prev_ok = false;
+ static double dpf_lz0 = 0.0;
++#ifdef TO_DBG
++static long to_nad = 0;
++#endif
+ #ifndef FLOOR_DPF
+ #define FLOOR_DPF 0              // 1: floor-plane depth prior for corners looking down (see floor_depth_set)
+ #endif
+@@ -3714,6 +3717,68 @@
+     }
+     for (int r = n; r < NX; r++) { double* h = Hs + r * NX; for (int c = 0; c < NX; c++) h[c] = 0; }   // rows the build did not touch
+ }
++#ifndef EA_ON
++#define EA_ON 0                  // takeoff: 1 = during the first EA_T frames the depth-prior centre also follows the window's features
++#endif                           // (EA_Q quantile of ln depth over features with triangulation angle > EA_PAR, gain EA_G per frame)
++#ifndef EA_T
++#define EA_T 200
++#endif
++#ifndef EA_PAR
++#define EA_PAR 0.03
++#endif
++#ifndef EA_N
++#define EA_N 8
++#endif
++#ifndef EA_G
++#define EA_G 0.2
++#endif
++#ifndef EA_Q
++#define EA_Q 0.5
++#endif
++#ifndef EA_NAD
++#define EA_NAD 0                 // >0: stop once the marginalization adaptation (DPF_ADAPT) has made this many updates
++#endif
++#ifndef EA_FAR
++#define EA_FAR 0.0               // >0 (m): act only when the window quantile is farther than this
++#endif
++#ifndef EA_UP
++#define EA_UP 1                  // 1: only raise the centre
++#endif
++#ifndef EA_NOMOV
++#define EA_NOMOV 0               // 1: off on moving starts (MOV_ON detector fired: MOV_Z0 already sets a far centre)
++#endif
++#ifndef EA_EVERY
++#define EA_EVERY 1               // run every EA_EVERY frames
++#endif
++#if EA_ON
++static int ea_nad = 0;
++static void early_adapt() {
++    if (frame_no >= EA_T || (EA_NAD > 0 && ea_nad >= EA_NAD) || (frame_no % EA_EVERY) != 0 || nfr < 2) return;
++#if MOV_ON
++    if (EA_NOMOV && mov_start) return;
++#endif
++    M3 Rk[WIN + 2]; double ck[WIN + 2][3]; int sk[WIN + 2];
++    for (int k = 0; k < nfr; k++) { cam_pose(k, Rk[k], ck[k]); sk[k] = fr[k].serial; }
++    const double cmin = std::cos(EA_PAR); double z[MAX_WF]; int n = 0;
++    for (int w = 0; w < MAX_WF; w++) {
++        const WF& F = wf[w]; if (!F.used || !F.lam_ok || F.nobs < 2 || !(F.lam > 0)) continue;
++        int a = -1, l = -1; for (int k = 0; k < nfr; k++) { if (sk[k] == F.ser[0]) a = k; if (sk[k] == F.ser[F.nobs - 1]) l = k; }
++        if (a < 0 || l < 0 || a == l) continue;
++        const double b[3] = {F.u[0] / F.lam, F.v[0] / F.lam, 1.0 / F.lam}; double r[3]; mv(Rk[a], b, r);   // anchor ray (world)
++        double q[3]; for (int i = 0; i < 3; i++) q[i] = ck[a][i] + r[i] - ck[l][i];
++        const double na = r[0] * r[0] + r[1] * r[1] + r[2] * r[2], nb = q[0] * q[0] + q[1] * q[1] + q[2] * q[2], d = r[0] * q[0] + r[1] * q[1] + r[2] * q[2];
++        if (d > 0 && d * d > cmin * cmin * na * nb) continue;   // angle < EA_PAR
++        z[n++] = F.lam;   // sorted by inverse depth (descending = ascending depth); one log at the end
++    }
++    if (n < EA_N) return;
++    for (int i = 1; i < n; i++) { const double x = z[i]; int j = i - 1; while (j >= 0 && z[j] < x) { z[j + 1] = z[j]; j--; } z[j + 1] = x; }
++    const double m = -std::log(z[(int)(EA_Q * (n - 1) + 0.5)]);
++    if (EA_FAR > 0 && m < std::log(EA_FAR > 0 ? EA_FAR : 1.0)) return;
++    if (EA_UP && m <= dpf_lz0) return;
++    dpf_lz0 += EA_G * (m - dpf_lz0);
++    const double lo = std::log(DPF_ADAPT_LO), hi = std::log(DPF_ADAPT_HI); if (dpf_lz0 < lo) dpf_lz0 = lo; if (dpf_lz0 > hi) dpf_lz0 = hi;
++}
++#endif
+ static void marg_fin() {   // after frame 0 is eliminated from Hs: it becomes the prior; features and frames shift
+     const int n = NSYS();
+     const int s0 = fr[0].serial;
+@@ -3761,6 +3826,12 @@
+                     dpf_lz0 += (-std::log(F.lam) - dpf_lz0) / (DPF_ADAPT > 0 ? DPF_ADAPT : 1);
+ #endif
+                     const double lo = std::log(DPF_ADAPT_LO), hi = std::log(DPF_ADAPT_HI); if (dpf_lz0 < lo) dpf_lz0 = lo; if (dpf_lz0 > hi) dpf_lz0 = hi;
++#ifdef TO_DBG
++                    to_nad++;
++#endif
++#if EA_ON
++                    ea_nad++;
++#endif
+                 }
+             }
+         }
+@@ -5211,7 +5282,11 @@
+ #endif
+     for (int i = 0; i < FEAT_N; i++) feats[i].wf = -1;
+     ie_a2 = ie_g2 = 0; ie_n = 0; ie_have = false; ie_bias_done = false; sa2 = SIG_ACC * SIG_ACC; sg2 = SIG_GYR * SIG_GYR;
+-    dpf_lz0 = std::log(DPF_Z0); mov_start = false; mov_rs_done = false; mov_dmult = 1.0; mov_jmax = 0.0; imu_prev_ok = false; fl_f0 = 0.0; fl_ok = false;
++    dpf_lz0 = std::log(DPF_Z0); mov_start = false; mov_rs_done = false;
++#if EA_ON
++    ea_nad = 0;
++#endif
++    mov_dmult = 1.0; mov_jmax = 0.0; imu_prev_ok = false; fl_f0 = 0.0; fl_ok = false;
+ #if MANHATTAN
+     mh_C = mh_S = mh_W = 0; mh_ref_ok = mh_basis = false;
+ #endif
+@@ -5454,6 +5529,15 @@
+ #else
+     step_pipe(imu, nimu, out);
+ #endif
++#if EA_ON
++    early_adapt();
++#endif
++#if defined(TO_DBG) && !defined(__wasm__)
++    {   // takeoff: per-frame trace of the depth-prior centre and the window's feature depths
++        double dz[MAX_WF]; int nz = 0; for (int i = 0; i < MAX_WF; i++) if (wf[i].used && wf[i].lam_ok && wf[i].lam > 0) dz[nz++] = 1.0 / wf[i].lam;
++        std::sort(dz, dz + nz); std::fprintf(stderr, "TO %d %.3f %.3f %.3f %d %.3f %ld\n", frame_no, std::exp(dpf_lz0), depth_avg, v2_avg, nz, nz ? dz[nz / 2] : 0.0, to_nad);
++    }
++#endif
+     frame_no++; return VIOBENCH_STATUS_OK;
+ #endif
+     // IMU: preintegrate from the newest frame

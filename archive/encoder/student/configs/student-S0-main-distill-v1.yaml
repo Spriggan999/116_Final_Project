@@ -1,0 +1,81 @@
+{
+  "name": "student-S0-distill-v1",
+  "group": "student",
+  "seed": 0,
+  "data": {
+    "kind": "real",
+    "index": "/var/tmp/realism-94445/enc/data/index/main-snapshot-63ce6579377511fb.json",
+    "batch_size": 32,
+    "workers": 3,
+    "real_frac": 0.25,
+    "train_domains": [
+      "room",
+      "warehouse",
+      "forest"
+    ],
+    "loader_aug": "full",
+    "crop_scale": [
+      1.0,
+      1.5
+    ],
+    "max_depth": 200.0,
+    "balance": "domain"
+  },
+  "model": {
+    "module": "student.models",
+    "builder": "build_student",
+    "student": "S0",
+    "chans": "g",
+    "qat_start": 600,
+    "aux_dim": 64,
+    "emb_img": 128,
+    "pose_dim": 48
+  },
+  "aug": {
+    "photometric": false,
+    "grey_p": 0.3,
+    "green_p": 0.2
+  },
+  "loss": {
+    "w": {
+      "flow": 0.25,
+      "distill_feat": 1.0,
+      "distill_out": 1.0
+    }
+  },
+  "train": {
+    "total_steps": 1200,
+    "warmup": 100,
+    "lr": 0.002,
+    "wd": 0.01,
+    "val_every": 300,
+    "val_batches": 12,
+    "heldout_batches": 8,
+    "amp": false,
+    "panel_n": 4,
+    "channels_last": false,
+    "ckpt_minutes": 1
+  },
+  "experiment": {
+    "index_sha256": "63ce6579377511fbbbee98bc2c3f2f4a97c7f736e24dfe9919baae39b54fefe9",
+    "stage": "prepared-not-launched",
+    "selection": "scene-disjoint val; heldout source currently room only; test never used",
+    "requirement": "Start only after validated teacher main best.pt exists (first validation at step1000) and beats baselines on the same immutable snapshot; compare against S0v1 at equal steps/seed/data."
+  },
+  "distill": {
+    "teacher_ckpt": "/var/tmp/realism-94445/enc/ckpt/teacher-s-v1/best.pt",
+    "feat_levels": [
+      1,
+      2,
+      3
+    ],
+    "outputs": [
+      "flow",
+      "depth_log",
+      "normals",
+      "sem",
+      "flow_logsig",
+      "depth_logsig"
+    ]
+  }
+}

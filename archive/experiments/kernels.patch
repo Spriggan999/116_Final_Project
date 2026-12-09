@@ -1,0 +1,626 @@
+--- a/vins_fast/solution.cpp
++++ b/vins_fast/solution.cpp
+@@ -490,6 +490,12 @@
+ #ifndef SCATTER_FAST
+ #define SCATTER_FAST 1           // 1: feature Hessian blocks scattered two columns at a time (bit-identical)
+ #endif
++#ifndef FEAT_TRI
++#define FEAT_TRI 0               // 1 (FEAT_FAST): a feature's anchor-anchor and k-k blocks only on and below the diagonal (bit-identical)
++#endif
++#ifndef SCATTER_DIAG
++#define SCATTER_DIAG 0           // 1 (SCATTER_FAST): the diagonal 6x6 blocks too (lower triangle; bit-identical)
++#endif
+ #ifndef SCHUR_FAST
+ #define SCHUR_FAST 1             // 1: Schur rows of a 9-state elimination with all 9 updates in registers (bit-identical)
+ #endif
+@@ -898,6 +904,39 @@
+     for (int i = n - 1; i >= 0; i--) { double s = x[i]; for (int k = i + 1; k < n; k++) s -= L[k * ld + i] * x[k]; x[i] = s / L[i * ld + i]; }
+ }
+ 
++#ifndef CHOL_SOLVE_FAST
++#define CHOL_SOLVE_FAST 0        // 1: the GN step's triangular solves with SIMD rows: forward four rows per pass (dot4s), backward
++#endif                           //    row-oriented (x[..k) -= L[k][..k) x[k], four rows k per pass) instead of strided column sums
++static void chol_solve_fast(const double* L, int n, int ld, double* x) {   // x <- (L L^T)^-1 x, same maths as chol_solve
++    int i = 0;
++    for (; i + 4 <= n; i += 4) {   // rows i..i+3: dot products over [0, i) together, then the 4x4 triangle
++        double o[4]; dot4s<NX>(L + i * ld, x, i, o);
++        for (int t = 0; t < 4; t++) { const double* Lt = L + (i + t) * ld; double v = x[i + t] - o[t]; for (int u = 0; u < t; u++) v -= Lt[i + u] * x[i + u]; x[i + t] = v / Lt[i + t]; }
++    }
++    for (; i < n; i++) { const double* Li = L + i * ld; x[i] = (x[i] - dotv(Li, x, i)) / Li[i]; }
++    int k = n;
++    for (; k - 4 >= 0; k -= 4) {   // rows k-4..k-1: their 4x4 triangle, then x[0..k-4) -= sum_t L[k-4+t][..] x[k-4+t]
++        const int b = k - 4; const double* L0 = L + b * ld;
++        for (int t = 3; t >= 0; t--) { double v = x[b + t]; for (int u = t + 1; u < 4; u++) v -= L0[u * ld + b + t] * x[b + u]; x[b + t] = v / L0[t * ld + b + t]; }
++        int c = 0;
++#ifdef __wasm_simd128__
++        const v128_t Y0 = wasm_f64x2_splat(x[b]), Y1 = wasm_f64x2_splat(x[b + 1]), Y2 = wasm_f64x2_splat(x[b + 2]), Y3 = wasm_f64x2_splat(x[b + 3]);
++        for (; c + 2 <= b; c += 2) {
++            v128_t v = wasm_v128_load(x + c);
++            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + c), Y0));
++            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + ld + c), Y1));
++            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + 2 * ld + c), Y2));
++            v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + 3 * ld + c), Y3));
++            wasm_v128_store(x + c, v);
++        }
++#endif
++        for (; c < b; c++) x[c] = (((x[c] - L0[c] * x[b]) - L0[ld + c] * x[b + 1]) - L0[2 * ld + c] * x[b + 2]) - L0[3 * ld + c] * x[b + 3];
++    }
++    for (int r = k - 1; r >= 0; r--) {   // the first k rows (k < 4)
++        double v = x[r]; for (int u = r + 1; u < k; u++) v -= L[u * ld + r] * x[u]; x[r] = v / L[r * ld + r];
++    }
++}
++
+ // H x = b with H (lower triangle, stride ld) Jacobi-scaled, factored in single precision, then REFINE steps of
+ // iterative refinement in double. H is left unchanged. false if the float factorization fails.
+ #ifndef REFINE
+@@ -2171,10 +2210,122 @@
+ static double imu_cost = 0;
+ static void add_imu_full(int k);
+ #if SHARED_BIAS
++#ifndef IMU_FAST
++#define IMU_FAST 0               // 1 (SHARED_BIAS): IMU factor with a row-major Jacobian, its sparsity and SIMD pairs (add_imu_fast)
++#endif
++#if IMU_FAST && SHARED_BIAS && defined(__wasm_simd128__)
++// IMU_FAST: the same factor with the Jacobian stored by rows (9 x 26, J[a][c]) and its sparsity used: every pair of columns
++// (c, c+1) is nonzero only in a contiguous row range (skr0/skr1), every single column in rows ir0..ir1. M = Omega J by row
++// pairs, H = J^T M by column pairs of M (two Hessian entries per SIMD multiply), g = M^T r. Same maths as add_imu; sums in
++// another order (rounding-level differences).
++constexpr int imc_r0(int c) { return c < 3 ? 0 : c < 9 ? 3 : c < 12 ? 0 : c < 15 ? 3 : c < 18 ? 6 : c < 21 ? 0 : 3; }
++constexpr int imc_r1(int c) { return c < 3 ? 9 : c < 6 ? 6 : c < 9 ? 9 : c < 12 ? 3 : c < 15 ? 6 : 9; }
++constexpr int imf_r0(int q) { return imc_r0(2 * q) < imc_r0(2 * q + 1) ? imc_r0(2 * q) : imc_r0(2 * q + 1); }
++constexpr int imf_r1(int q) { return imc_r1(2 * q) > imc_r1(2 * q + 1) ? imc_r1(2 * q) : imc_r1(2 * q + 1); }
++// M[a][2q..2q+1] = sum over the pair's nonzero rows b of Omega[a][b] J[b][2q..2q+1] (OS: splats of row a of Omega)
++template <int Q> static inline void imf_mrow(const v128_t* OS, const double (*J)[26], double* Ma) {
++    if constexpr (Q < 13) {
++        v128_t s = wasm_f64x2_mul(OS[imf_r0(Q)], wasm_v128_load(&J[imf_r0(Q)][2 * Q]));
++#pragma clang loop unroll(full)
++        for (int b = imf_r0(Q) + 1; b < imf_r1(Q); b++) s = wasm_f64x2_add(s, wasm_f64x2_mul(OS[b], wasm_v128_load(&J[b][2 * Q])));
++        wasm_v128_store(Ma + 2 * Q, s);
++        imf_mrow<Q + 1>(OS, J, Ma);
++    }
++}
++// H row c (J column c) against M column pairs (d, d+1), d <= c, added into Hs
++template <int C> static inline void imf_hrow(const double (*J)[26], const double (*M)[26], int F0) {
++    if constexpr (C < 26) {
++        constexpr int a0 = imc_r0(C), a1 = imc_r1(C), nq = (C >> 1) + 1;
++        v128_t S[9];
++#pragma clang loop unroll(full)
++        for (int a = a0; a < a1; a++) S[a] = wasm_f64x2_splat(J[a][C]);
++        alignas(16) double h[26];
++#pragma clang loop unroll(full)
++        for (int q = 0; q < nq; q++) {
++            v128_t s = wasm_f64x2_mul(S[a0], wasm_v128_load(&M[a0][2 * q]));
++#pragma clang loop unroll(full)
++            for (int a = a0 + 1; a < a1; a++) s = wasm_f64x2_add(s, wasm_f64x2_mul(S[a], wasm_v128_load(&M[a][2 * q])));
++            if (C < 18 && 2 * q + 1 <= C) { double* p = Hs + (F0 + C) * NX + F0 + 2 * q; wasm_v128_store(p, wasm_f64x2_add(wasm_v128_load(p), s)); }
++            else wasm_v128_store(h + 2 * q, s);
++        }
++        if (C < 18) { if (!(C & 1)) Hs[(F0 + C) * NX + F0 + C] += h[C]; }
++        else if (C < 24) {   // bias row gi = 2 + (C - 18): frame columns lie below it (transposed), biases to its left
++            constexpr int gc = 2 + (C - 18);
++#pragma clang loop unroll(full)
++            for (int d = 0; d < 18; d++) Hs[(F0 + d) * NX + gc] += h[d];
++#pragma clang loop unroll(full)
++            for (int d = 18; d <= C; d++) Hs[gc * NX + 2 + (d - 18)] += h[d];
++        } else {   // gravity row gi = C - 24: everything else lies below it
++            constexpr int gc = C - 24;
++#pragma clang loop unroll(full)
++            for (int d = 0; d < 18; d++) Hs[(F0 + d) * NX + gc] += h[d];
++#pragma clang loop unroll(full)
++            for (int d = 18; d < 24; d++) Hs[(2 + (d - 18)) * NX + gc] += h[d];
++#pragma clang loop unroll(full)
++            for (int d = 24; d <= C; d++) Hs[gc * NX + (d - 24)] += h[d];
++        }
++        imf_hrow<C + 1>(J, M, F0);
++    }
++}
++static void add_imu_fast(int k) {
++    Pre& P = pre[k]; pre_info(P);
++    const Frame& A = fr[k - 1]; const Frame& B = fr[k];
++    double dbg[3], dba[3]; for (int i = 0; i < 3; i++) { dbg[i] = A.bg[i] - P.bg0[i]; dba[i] = A.ba[i] - P.ba0[i]; }
++    double t[3]; mv(P.Jrg, dbg, t);
++    const M3 dRc = mmul(P.dR, expso3(t));
++    double dvc[3], dpc[3], t1[3], t2[3];
++    mv(P.Jvg, dbg, t1); mv(P.Jva, dba, t2); for (int i = 0; i < 3; i++) dvc[i] = P.dv[i] + t1[i] + t2[i];
++    mv(P.Jpg, dbg, t1); mv(P.Jpa, dba, t2); for (int i = 0; i < 3; i++) dpc[i] = P.dp[i] + t1[i] + t2[i];
++    const double T = P.T;
++    const M3 RiT = mtr(A.R);
++    const M3 E = mmul(mmul(mtr(dRc), RiT), B.R);
++    double r[9]; logso3(E, r);
++    double xp[3], xv[3], ip[3], iv[3];
++    for (int i = 0; i < 3; i++) { xp[i] = B.p[i] - A.p[i] - A.v[i] * T - 0.5 * gw[i] * T * T; xv[i] = B.v[i] - A.v[i] - gw[i] * T; }
++    mv(RiT, xp, ip); mv(RiT, xv, iv);
++    for (int i = 0; i < 3; i++) { r[3 + i] = ip[i] - dpc[i]; r[6 + i] = iv[i] - dvc[i]; }
++    alignas(16) static double J[9][26], M[9][26];
++    {   const v128_t z = wasm_f64x2_splat(0.0); for (int a = 0; a < 9; a++) for (int c = 0; c < 26; c += 2) wasm_v128_store(&J[a][c], z); }
++    auto put = [&](int r0, int c0, const M3& m, double sc) { for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) J[r0 + a][c0 + b] = sc * m.m[3 * a + b]; };
++    M3 Jri = eye3(); { M3 S = skew(r); for (int i = 0; i < 9; i++) Jri.m[i] += 0.5 * S.m[i]; }
++    put(0, 0, mmul(Jri, mmul(mtr(B.R), A.R)), -1);
++    put(0, 9, Jri, 1);
++    put(0, 18, mmul(Jri, mmul(mtr(E), P.Jrg)), -1);
++    put(3, 0, skew(ip), 1); put(3, 3, RiT, -1); put(3, 6, RiT, -T); put(3, 12, RiT, 1); put(3, 18, P.Jpg, -1); put(3, 21, P.Jpa, -1);
++    put(6, 0, skew(iv), 1); put(6, 6, RiT, -1); put(6, 15, RiT, 1); put(6, 18, P.Jvg, -1); put(6, 21, P.Jva, -1);
++    {
++        double b1[3], b2[3]; gbasis(b1, b2);
++        double c1[3], c2[3]; mv(RiT, b1, c1); mv(RiT, b2, c2);
++        for (int i = 0; i < 3; i++) {
++            J[3 + i][24] = -0.5 * T * T * 9.81 * c1[i]; J[3 + i][25] = -0.5 * T * T * 9.81 * c2[i];
++            J[6 + i][24] = -T * 9.81 * c1[i]; J[6 + i][25] = -T * 9.81 * c2[i];
++        }
++    }
++    const double* Om = P.I9;
++    // M = Omega J, column pair q only over its nonzero rows
++    for (int a = 0; a < 9; a++) {
++        v128_t OS[9]; for (int b = 0; b < 9; b++) OS[b] = wasm_f64x2_splat(Om[9 * a + b]);
++        imf_mrow<0>(OS, J, M[a]);
++    }
++    {   double cost = 0; for (int a = 0; a < 9; a++) { double s = 0; for (int b = 0; b < 9; b++) s += Om[9 * a + b] * r[b]; cost += r[a] * s; } imu_cost += cost; }
++    // g = M^T r
++    alignas(16) double g[26];
++    for (int q = 0; q < 13; q++) { v128_t s = wasm_f64x2_splat(0.0); for (int a = 0; a < 9; a++) s = wasm_f64x2_add(s, wasm_f64x2_mul(wasm_f64x2_splat(r[a]), wasm_v128_load(&M[a][2 * q]))); wasm_v128_store(g + 2 * q, s); }
++    const int F0 = FB(k - 1);   // the two frames' 18 columns are contiguous in H; biases at 2..7, gravity at 0..1
++    for (int c = 0; c < 18; c++) gs[F0 + c] += g[c];
++    for (int c = 0; c < 6; c++) gs[2 + c] += g[18 + c];
++    gs[0] += g[24]; gs[1] += g[25];
++    if (!want_H) return;
++    imf_hrow<0>(J, M, F0);
++}
++#endif
+ // IMU factor between frames k-1 and k, shared biases: 9 residuals (theta, p, v) on 26 columns
+ // [theta_i p_i v_i | theta_j p_j v_j | b_g b_a | gravity]; the lower triangle of H only
+ static void add_imu(int k) {
+     if (dbg_cap) { add_imu_full(k); return; }
++#if IMU_FAST && defined(__wasm_simd128__)
++    add_imu_fast(k); return;
++#endif
+     Pre& P = pre[k]; pre_info(P);
+     const Frame& A = fr[k - 1]; const Frame& B = fr[k];
+     double dbg[3], dba[3]; for (int i = 0; i < 3; i++) { dbg[i] = A.bg[i] - P.bg0[i]; dba[i] = A.ba[i] - P.ba0[i]; }
+@@ -2469,9 +2620,12 @@
+                 const double a0 = info * Ja[0][p], a1 = info * Ja[1][p], j0 = info * Jj[0][p], j1 = info * Jj[1][p];
+                 const v128_t sa0 = wasm_f64x2_splat(a0), sa1 = wasm_f64x2_splat(a1), sj0 = wasm_f64x2_splat(j0), sj1 = wasm_f64x2_splat(j1);
+                 for (int c = 0; c < 3; c++) {
++                    if (!FEAT_TRI || 2 * c <= p) {   // FEAT_TRI: Haa and Hkk only on and below the diagonal (the scatter reads no more)
+                     double* ha = &Haa[p][2 * c];
+                     wasm_v128_store(ha, wasm_f64x2_add(wasm_v128_load(ha), wasm_f64x2_add(wasm_f64x2_mul(sa0, A0[c]), wasm_f64x2_mul(sa1, A1[c]))));
++                    }
+                     wasm_v128_store(&hak[p][2 * c], wasm_f64x2_add(wasm_f64x2_mul(sa0, B0[c]), wasm_f64x2_mul(sa1, B1[c])));
++                    if (!FEAT_TRI || 2 * c <= p)
+                     wasm_v128_store(&hkk[p][2 * c], wasm_f64x2_add(wasm_f64x2_mul(sj0, B0[c]), wasm_f64x2_mul(sj1, B1[c])));
+                 }
+                 gl_[p] += a0 * e[0] + a1 * e[1]; gl_[oj + p] += j0 * e[0] + j1 * e[1];
+@@ -2539,6 +2693,23 @@
+                 }
+                 continue;
+             }
++#if SCATTER_DIAG
++            if (mc < 0) {   // diagonal block (blk = Haa / Hkk, untransposed), lower triangle, pairs of columns (same operations)
++                const double* x2 = hxf + 6 * s2;
++                const v128_t X0 = wasm_v128_load(x2), X1 = wasm_v128_load(x2 + 2), X2 = wasm_v128_load(x2 + 4);
++#pragma clang loop unroll(full)
++                for (int p = 0; p < 6; p++) {
++                    double* h = Hs + (g1 + p) * NX + g2; const double hp = hxf[6 * s1 + p] * ih;
++                    const v128_t NH = wasm_f64x2_splat(-hp);
++                    const v128_t X[3] = {X0, X1, X2};
++#pragma clang loop unroll(full)
++                    for (int c = 0; 2 * c + 1 <= p; c++)
++                        wasm_v128_store(h + 2 * c, wasm_f64x2_add(wasm_v128_load(h + 2 * c), wasm_f64x2_add(wasm_f64x2_mul(NH, X[c]), wasm_v128_load(&blk[p][2 * c]))));
++                    if (!(p & 1)) h[p] += -hp * x2[p] + blk[p][p];
++                }
++                continue;
++            }
++#endif
+ #endif
+             for (int p = 0; p < 6; p++) {
+                 double* h = Hs + (g1 + p) * NX + g2; const double hp = hxf[6 * s1 + p] * ih;
+@@ -2881,7 +3052,7 @@
+     else {
+         if (!chord && !(CHOL4 ? chol4<NX>(Hs, n) : chol(Hs, n, NX))) { st_fail++; return false; }
+         if (MAH && last) mah_store(n);
+-        chol_solve(Hs, n, NX, dxs);
++        if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
+     }
+     for (int i = 0; i < n; i++) if (!std::isfinite(dxs[i])) { st_fail++; return false; }
+     apply_dx(dxs);
+@@ -3240,7 +3411,7 @@
+     const double out_px = (OUT_LOW_N > 0 && nfeat < OUT_LOW_N) ? OUT_PX_LOW : OUTPX_;
+     if (!chol4r<NX>(Hs, n, pipe_js, n)) { st_fail++; return false; }
+     if (MAH) mah_store(n);
+-    chol_solve(Hs, n, NX, dxs);
++    if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
+     for (int i = 0; i < n; i++) if (!std::isfinite(dxs[i])) { st_fail++; return false; }
+     apply_dx(dxs);
+     for (int w = 0; w < MAX_WF; w++) if (fb_on[w]) {
+@@ -3289,6 +3460,22 @@
+ static double cu_feat(const WF& F) { const double m = feat_m(F); return CU_F0 + CU_FM * m * m; }
+ #endif
+ static double cu_col(int n, int j) { return CU_CH * (n - j) * (j + 8.0); }
++#ifndef SKY_COST
++#define SKY_COST 0               // 1: the scheduler's Cholesky cost from the profile (per column: CU_SKM x multiply-adds + CU_SKR x rows
++#endif                           //    + CU_SKC; planned from the last solve's ratio to the dense formula, corrected after the build)
++#ifndef CU_SKM
++#define CU_SKM 3.078
++#endif
++#ifndef CU_SKR
++#define CU_SKR 8.75
++#endif
++#ifndef CU_SKC
++#define CU_SKC 345.9
++#endif
++#ifndef SKY_R0
++#define SKY_R0 0.6               // SKY_COST: first planning ratio (profile cost / dense formula)
++#endif
++static double sk_cc[NX], sk_tot = 0, sk_ratio = SKY_R0, sk_plan = 0, sk_dense = 1;
+ #ifndef CU_SKYB
+ #define CU_SKYB 3.0              // SKYLINE: building the permuted copy, per n^2
+ #endif
+@@ -3333,7 +3520,12 @@
+ static double sc_estimate() {
+     const int n = NSYS(); double c = cu_base(n) + CU_DAMPC;
+     for (int w = 0; w < MAX_WF; w++) if (wf_usable(wf[w])) c += cu_feat(wf[w]);
++#if SKYLINE && SKY_COST
++    {   double cd = 0; for (int j = 0; j < n; j++) cd += cu_col(n, j);
++        sk_dense = cd; sk_plan = sk_ratio * cd; c += sk_plan + CU_SKYB * n * n; }
++#else
+     for (int j = 0; j < n; j++) c += cu_col(n, j);
++#endif
+     c += CU_SOLVE * n * n + CU_SOLC;
+     if (sc_marg) { const int nm = n; c += cu_marg_build(nm) + cu_mprep(nm) + CU_SR * NF_ * nm * nm * 0.5 + cu_mfin(nm); }
+     else if (nfr >= 3 && !pipe_kf && Hp[FB(nfr - 2) * NX + FB(nfr - 2)] != 0) c += cu_mprep(n) + CU_SR * NF_ * n * n * 0.5 + CU_DRC;   // drop with a prior Schur step
+@@ -3373,6 +3565,17 @@
+ static int fz[NX], sk_n = 0;
+ #ifndef SKY_ORDER
+ #define SKY_ORDER 1              // 0: frames (theta p v) then shared; 1: all theta p, then all v, then shared (rows of a kind contiguous)
++#endif                           // 2: frames newest first, v and theta p blocks alternating v tp | tp v | v tp ... (v of frames >= 1
++                                 //    couple only to neighbours through the IMU factors: eliminated early they fill little; pairs of
++                                 //    equal blocks give longer row runs), then theta p and v of frame 0 (prior), shared last
++#ifndef SKY_FAST
++#define SKY_FAST 0               // 1 (SKY_ORDER 2): padded copy, segment profiles, remainder-free kernels, block copy (see skf_build)
++#endif
++#if SKY_FAST && SKY_ORDER != 2
++#error "SKY_FAST needs SKY_ORDER 2"
++#endif
++#if SKY_ORDER == 2 && !SHARED_BIAS
++#error "SKY_ORDER 2 needs SHARED_BIAS"
+ #endif
+ static int sk_po[NX];   // permuted -> original index
+ static inline int sk_old(int i) { return sk_po[i]; }
+@@ -3408,7 +3611,9 @@
+     // segments of contiguous original indices in permuted order
+     int sn[3 * WIN + 2], so[3 * WIN + 2], sl[3 * WIN + 2], ns = 0, p = 0;
+     auto seg = [&](int o, int l) { sn[ns] = p; so[ns] = o; sl[ns] = l; ns++; for (int t = 0; t < l; t++) sk_po[p++] = o + t; };
+-    if (SKY_ORDER == 1) { for (int k = 0; k < nk; k++) seg(FB(k), 6); for (int k = 0; k < nk; k++) seg(FB(k) + 6, NF_ - 6); }
++    if (SKY_ORDER == 2) { for (int k = nk - 1; k >= 1; k--) { if ((nk - 1 - k) & 1) { seg(FB(k), 6); seg(FB(k) + 6, 3); } else { seg(FB(k) + 6, 3); seg(FB(k), 6); } }
++        seg(FB(0), 6); seg(FB(0) + 6, 3); }
++    else if (SKY_ORDER == 1) { for (int k = 0; k < nk; k++) seg(FB(k), 6); for (int k = 0; k < nk; k++) seg(FB(k) + 6, NF_ - 6); }
+     else for (int k = 0; k < nk; k++) seg(FB(k), NF_);
+     seg(0, G0);
+     for (int i = 0; i < n; i++) {
+@@ -3422,6 +3627,24 @@
+         int f = 0; while (f < i && dst[f] == 0) f++;
+         fz[i] = f;
+     }
++#if SKY_COST
++    // one profile start per segment (the smallest of its rows): rows of a segment share their dot products' start, and the
++    // per-column cost below is exact for the kernel's row groups up to the CU_* constants
++    for (int s2 = 0; s2 < ns; s2++) { int m = fz[sn[s2]]; for (int t = 1; t < sl[s2]; t++) if (fz[sn[s2] + t] < m) m = fz[sn[s2] + t];
++        for (int t = 0; t < sl[s2]; t++) fz[sn[s2] + t] = m; }
++    double tot = 0; int sj = 0;
++    for (int j = 0; j < n; j++) {
++        while (sn[sj] + sl[sj] <= j) sj++;
++        const int fj = fz[j]; double mac = j - fj, rows = 1;
++        for (int t = sj; t < ns; t++) {
++            const int ft = fz[sn[t]]; if (ft > j) continue;
++            const int r = t == sj ? sn[t] + sl[t] - j - 1 : sl[t];
++            mac += (double)r * (j - (ft > fj ? ft : fj)); rows += r;
++        }
++        const double c = CU_SKM * mac + CU_SKR * rows + CU_SKC; sk_cc[j] = c; tot += c;
++    }
++    sk_tot = tot;
++#endif
+ #endif
+ }
+ static bool sky_col(int j) {   // column j of L in place (left-looking), rows below j
+@@ -3457,6 +3680,217 @@
+     }
+     return true;
+ }
++#if SKY_FAST
++// SKY_FAST (SKY_ORDER 2): profile Cholesky on a padded copy. Row i of the permuted system lives at Hk + i * LQ + 8, with 8
++// zero columns in front, so every dot product is rounded up to whole 8-element chunks by starting it further left (on stored
++// zeros: same sum) and the kernels have no remainder loops. Rows come in segments (3 v / 6 theta-p / 8 shared rows) that
++// share one profile start sg_f (first column with a nonzero in any of the segment's rows). The copy reads H by blocks.
++static const int LQ = (NX + 8 + 1) & ~1;
++alignas(16) static double Hk[(NX + 1) * LQ];
++alignas(16) static double sky_y[NX + 16];
++static int sg_n = 0, sg_p[2 * WIN + 2], sg_o[2 * WIN + 2], sg_l[2 * WIN + 2], sg_f[2 * WIN + 2], sk_sg[NX];
++#ifndef SKF_SKIP
++#define SKF_SKIP 0               // 1 (SKY_FAST): leading zero blocks of a row segment are only tested, not copied (stale columns cleared)
++#endif
++#ifndef SKF_GMAX
++#define SKF_GMAX 16              // SKY_FAST: most rows per kernel call (16, 12 or 8; groups of 8 / 6 / 4 / 3 / 2 / 1 below)
++#endif
++#ifndef CU_SKG
++#define CU_SKG 253.0             // SKY_COST + SKY_FAST: per row group of the kernel (CU_SKM, CU_SKR, CU_SKC: per multiply-add, row, column)
++#endif
++#ifndef CU_SKE2
++#define CU_SKE2 0.1398           // SKY_COST + SKY_FAST: planned total = CU_SKE2 sum w^2 + CU_SKE1 sum w + CU_SKN n + CU_SK0
++#endif
++#ifndef CU_SKE1
++#define CU_SKE1 172.41
++#endif
++#ifndef CU_SKN
++#define CU_SKN -1830.6
++#endif
++#ifndef CU_SK0
++#define CU_SK0 13963.0
++#endif
++// copy helpers: H rows are read contiguously; blocks right of H's diagonal are transposed with constant offsets (LA rows
++// of the copy); CK: also report whether any element is nonzero (bit test: -0 counts as nonzero, which only widens the profile)
++static inline uint64_t skf_bits(double v) { uint64_t b; std::memcpy(&b, &v, 8); return b; }
++template <int LA, bool CK> static inline bool skf_tr(double* d, const double* q, int lb) {
++    uint64_t acc = 0;
++#pragma clang loop vectorize(disable) unroll(disable)
++    for (int u = 0; u < lb; u++, q += NX, d++) {
++#pragma clang loop unroll(full)
++        for (int t = 0; t < LA; t++) { const double v = q[t]; d[t * LQ] = v; if (CK) acc |= skf_bits(v); }
++    }
++    return acc != 0;
++}
++template <int LB, bool CK> static inline bool skf_cp(double* d, const double* q, int la) {
++    uint64_t acc = 0;
++#pragma clang loop vectorize(disable) unroll(disable)
++    for (int t = 0; t < la; t++, q += NX, d += LQ) {
++#pragma clang loop unroll(full)
++        for (int u = 0; u < LB; u++) { const double v = q[u]; d[u] = v; if (CK) acc |= skf_bits(v); }
++    }
++    return acc != 0;
++}
++template <int L> static inline bool skf_nz(const double* q, int rows) {   // any nonzero in rows x L (H row stride)
++    uint64_t acc = 0;
++#pragma clang loop vectorize(disable) unroll(disable)
++    for (int r = 0; r < rows; r++, q += NX) {
++#pragma clang loop unroll(full)
++        for (int u = 0; u < L; u++) acc |= skf_bits(q[u]);
++    }
++    return acc != 0;
++}
++static int hk_lo[NX];   // SKF_SKIP: row i of Hk is zero left of hk_lo[i]
++template <bool CK> static inline bool skf_block(double* d, const double* Hb, int la, int lb, bool tr) {
++    if (tr) return la == 3 ? skf_tr<3, CK>(d, Hb, lb) : la == 6 ? skf_tr<6, CK>(d, Hb, lb) : skf_tr<8, CK>(d, Hb, lb);
++    return lb == 3 ? skf_cp<3, CK>(d, Hb, la) : lb == 6 ? skf_cp<6, CK>(d, Hb, la) : skf_cp<8, CK>(d, Hb, la);
++}
++static void skf_build() {
++    const int n = sc_n, nk = (n - G0) / NF_; sk_n = n;
++    int ns = 0, p = 0;
++    auto seg = [&](int o, int l) { sg_p[ns] = p; sg_o[ns] = o; sg_l[ns] = l; for (int t = 0; t < l; t++) sk_sg[p + t] = ns; ns++; p += l; };
++    for (int k = nk - 1; k >= 1; k--) { if ((nk - 1 - k) & 1) { seg(FB(k), 6); seg(FB(k) + 6, 3); } else { seg(FB(k) + 6, 3); seg(FB(k), 6); } }
++    seg(FB(0), 6); seg(FB(0) + 6, 3); seg(0, G0);
++    sg_n = ns;
++    for (int a = 0; a < ns; a++) {
++        const int pa = sg_p[a], oa = sg_o[a], la = sg_l[a];
++        double* da = Hk + pa * LQ + 8;
++        int b = 0, f = pa;
++#if SKF_SKIP
++        for (; b < a; b++) {   // leading zero blocks: tested only (no copy); the stale part of the rows is cleared below
++            const int ob = sg_o[b], lb = sg_l[b];
++            const bool nz = ob > oa ? (la == 3 ? skf_nz<3>(Hs + ob * NX + oa, lb) : la == 6 ? skf_nz<6>(Hs + ob * NX + oa, lb) : skf_nz<8>(Hs + ob * NX + oa, lb))
++                                    : (lb == 3 ? skf_nz<3>(Hs + oa * NX + ob, la) : lb == 6 ? skf_nz<6>(Hs + oa * NX + ob, la) : skf_nz<8>(Hs + oa * NX + ob, la));
++            if (nz) { f = sg_p[b]; break; }
++        }
++        for (int t = 0; t < la; t++) { const int r = pa + t; if (hk_lo[r] < f) vzero(Hk + r * LQ + 8 + hk_lo[r], f - hk_lo[r]); hk_lo[r] = f; }
++#endif
++        for (; b < a; b++) {   // blocks until the first nonzero one (profile start), with the zero test
++            const int ob = sg_o[b]; const bool tr = ob > oa;
++            if (skf_block<true>(da + sg_p[b], tr ? Hs + ob * NX + oa : Hs + oa * NX + ob, la, sg_l[b], tr)) { f = sg_p[b]; b++; break; }
++        }
++        for (; b < a; b++) {   // the rest without it
++            const int ob = sg_o[b]; const bool tr = ob > oa;
++            skf_block<false>(da + sg_p[b], tr ? Hs + ob * NX + oa : Hs + oa * NX + ob, la, sg_l[b], tr);
++        }
++        for (int t = 0; t < la; t++) { const double* q = Hs + (oa + t) * NX + oa; double* d = da + t * LQ + pa;
++#pragma clang loop vectorize(disable) unroll(disable)
++            for (int u = 0; u <= t; u++) d[u] = q[u]; }
++        sg_f[a] = f;
++    }
++#if SKY_COST
++    // planned Cholesky cost from the segments' profile widths w (fit on kernel fuel): sum over rows of w^2 and w, and n
++    double e2 = 0, e1 = 0;
++    for (int a = 0; a < ns; a++) { const double w = sg_p[a] + 0.5 * (sg_l[a] - 1) - sg_f[a]; e2 += sg_l[a] * w * w; e1 += sg_l[a] * w; }
++    sk_tot = CU_SKE2 * e2 + CU_SKE1 * e1 + CU_SKN * n + CU_SK0;
++#endif
++}
++// R rows (stride LD) dot b over q 4-element chunks (an odd one first, then pairs as 8-element steps)
++template <int LD, int R> static inline void dotRq(const double* a, const double* b, int q, double* o) {
++#ifdef __wasm_simd128__
++    v128_t s[R]; for (int t = 0; t < R; t++) s[t] = wasm_f64x2_splat(0.0);
++    if (q & 1) {
++        const v128_t b0 = wasm_v128_load(b), b1 = wasm_v128_load(b + 2);
++        for (int t = 0; t < R; t++) s[t] = wasm_f64x2_add(wasm_f64x2_mul(wasm_v128_load(a + t * LD), b0), wasm_f64x2_mul(wasm_v128_load(a + t * LD + 2), b1));
++        a += 4; b += 4;
++    }
++    for (int m = q >> 1; m > 0; m--, a += 8, b += 8) {
++        const v128_t b0 = wasm_v128_load(b), b1 = wasm_v128_load(b + 2), b2 = wasm_v128_load(b + 4), b3 = wasm_v128_load(b + 6);
++        for (int t = 0; t < R; t++) {
++            v128_t x = s[t];
++            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD), b0));
++            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 2), b1));
++            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 4), b2));
++            x = wasm_f64x2_add(x, wasm_f64x2_mul(wasm_v128_load(a + t * LD + 6), b3));
++            s[t] = x;
++        }
++    }
++    for (int t = 0; t < R; t++) o[t] = wasm_f64x2_extract_lane(s[t], 0) + wasm_f64x2_extract_lane(s[t], 1);
++#else
++    double e[R], od[R]; for (int t = 0; t < R; t++) e[t] = od[t] = 0;
++    if (q & 1) { for (int t = 0; t < R; t++) { e[t] = a[t * LD] * b[0] + a[t * LD + 2] * b[2]; od[t] = a[t * LD + 1] * b[1] + a[t * LD + 3] * b[3]; } a += 4; b += 4; }
++    for (int m = q >> 1; m > 0; m--, a += 8, b += 8)
++        for (int t = 0; t < R; t++) for (int c = 0; c < 8; c += 2) { e[t] += a[t * LD + c] * b[c]; od[t] += a[t * LD + c + 1] * b[c + 1]; }
++    for (int t = 0; t < R; t++) o[t] = e[t] + od[t];
++#endif
++}
++template <int R> static inline void skf_rows(double* Ai, const double* Aj, int j, int k0, int q, double id) {
++    double o[R]; dotRq<LQ, R>(Ai + k0, Aj + k0, q, o);
++    for (int t = 0; t < R; t++) Ai[t * LQ + j] = (Ai[t * LQ + j] - o[t]) * id;
++}
++#ifdef KBENCH
++static double kb_comp[4];
++#endif
++static double skf_col(int j, bool& ok) {   // column j of L (rows below j); returns the cost-model count of the work done
++    double* Aj = Hk + j * LQ + 8;
++    const int a = sk_sg[j], fj = sg_f[a];
++    int q = (j - fj + 3) >> 2;
++    double o1[1]; dotRq<LQ, 1>(Aj + j - 4 * q, Aj + j - 4 * q, q, o1);
++    const double d0 = Aj[j] - o1[0];
++    if (!(d0 > 1e-300)) { ok = false; return 0; }
++    const double d = std::sqrt(d0); Aj[j] = d; const double id = 1.0 / d;
++    double mac = 4.0 * q, rows = 0, grp = 0;
++    int b = a, i = j + 1, i1 = sg_p[a] + sg_l[a];
++    for (;;) {
++        int bb = b + 1;   // run of rows [i, i1) from consecutive eligible segments
++        while (bb < sg_n && sg_f[bb] <= j) { i1 += sg_l[bb]; bb++; }
++        rows += i1 - i;
++        while (i < i1) {   // groups of 8 / 4 / 2 / 1 rows; a group's dot products start at its segments' smallest profile start
++            const int r = i1 - i, g = SKF_GMAX >= 16 && r >= 16 ? 16 : SKF_GMAX >= 12 && r >= 12 ? 12 : r >= 8 ? 8 : r >= 6 ? 6 : r >= 4 ? 4 : r >= 3 ? 3 : r >= 2 ? 2 : 1;
++            int ks = sg_f[sk_sg[i]]; for (int s2 = sk_sg[i] + 1; s2 <= sk_sg[i + g - 1]; s2++) if (sg_f[s2] < ks) ks = sg_f[s2];
++            if (ks < fj) ks = fj;
++            q = (j - ks + 3) >> 2; const int k0 = j - 4 * q;
++            double* Ai = Hk + i * LQ + 8;
++            switch (g) {
++#if SKF_GMAX >= 16
++            case 16: skf_rows<16>(Ai, Aj, j, k0, q, id); break;
++#endif
++#if SKF_GMAX >= 12
++            case 12: skf_rows<12>(Ai, Aj, j, k0, q, id); break;
++#endif
++            case 8: skf_rows<8>(Ai, Aj, j, k0, q, id); break;
++            case 6: skf_rows<6>(Ai, Aj, j, k0, q, id); break;
++            case 4: skf_rows<4>(Ai, Aj, j, k0, q, id); break;
++            case 3: skf_rows<3>(Ai, Aj, j, k0, q, id); break;
++            case 2: skf_rows<2>(Ai, Aj, j, k0, q, id); break;
++            default: skf_rows<1>(Ai, Aj, j, k0, q, id); break;
++            }
++            mac += 4.0 * q * g; grp++; i += g;
++        }
++        b = bb; while (b < sg_n && sg_f[b] > j) b++;
++        if (b >= sg_n) break;
++        i = sg_p[b]; i1 = i + sg_l[b];
++    }
++#ifdef KBENCH
++    kb_comp[0] = mac; kb_comp[1] = rows; kb_comp[2] = grp;
++#endif
++    return CU_SKM * mac + CU_SKR * rows + CU_SKG * grp + CU_SKC;
++}
++static void skf_solve(double* x) {   // x <- H^-1 x through the permuted profile factor, by segments
++    const int n = sk_n; double* y = sky_y + 8; (void)n;
++    for (int s2 = 0; s2 < sg_n; s2++) { const int p = sg_p[s2], o = sg_o[s2]; for (int t = 0; t < sg_l[s2]; t++) y[p + t] = x[o + t]; }
++    for (int s2 = 0; s2 < sg_n; s2++) {   // forward: the segment's rows against y[f..p) together, then its triangle
++        const int p = sg_p[s2], l = sg_l[s2], q = (p - sg_f[s2] + 3) >> 2, k0 = p - 4 * q;
++        double* L0 = Hk + p * LQ + 8; double o[8];
++        if (l == 3) dotRq<LQ, 3>(L0 + k0, y + k0, q, o); else if (l == 6) dotRq<LQ, 6>(L0 + k0, y + k0, q, o); else dotRq<LQ, 8>(L0 + k0, y + k0, q, o);
++        for (int t = 0; t < l; t++) { const double* Lt = L0 + t * LQ; double v = y[p + t] - o[t]; for (int u = 0; u < t; u++) v -= Lt[p + u] * y[p + u]; y[p + t] = v / Lt[p + t]; }
++    }
++    for (int s2 = sg_n - 1; s2 >= 0; s2--) {   // backward: the segment's triangle, then y[f..p) -= L[seg rows][f..p)^T y[seg rows]
++        const int p = sg_p[s2], l = sg_l[s2]; const double* L0 = Hk + p * LQ + 8;
++        for (int t = l - 1; t >= 0; t--) { double v = y[p + t]; for (int u = t + 1; u < l; u++) v -= L0[u * LQ + p + t] * y[p + u]; y[p + t] = v / L0[t * LQ + p + t]; }
++        int i = p - 2 * ((p - sg_f[s2] + 1) >> 1);
++#ifdef __wasm_simd128__
++        v128_t Y[8]; for (int t = 0; t < l; t++) Y[t] = wasm_f64x2_splat(y[p + t]);
++        if (l == 3) for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 3; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
++        else if (l == 6) for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 6; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
++        else for (; i < p; i += 2) { v128_t v = wasm_v128_load(y + i); for (int t = 0; t < 8; t++) v = wasm_f64x2_sub(v, wasm_f64x2_mul(wasm_v128_load(L0 + t * LQ + i), Y[t])); wasm_v128_store(y + i, v); }
++#else
++        for (; i < p; i++) { double v = y[i]; for (int t = 0; t < l; t++) v -= L0[t * LQ + i] * y[p + t]; y[i] = v; }
++#endif
++    }
++    for (int s2 = 0; s2 < sg_n; s2++) { const int p = sg_p[s2], o = sg_o[s2]; for (int t = 0; t < sg_l[s2]; t++) x[o + t] = y[p + t]; }
++}
++#endif
+ static void sky_solve(double* x) {   // x <- H^-1 x through the permuted profile factor
+     const int n = sk_n; alignas(16) static double y[NX];
+     for (int i = 0; i < n; i++) y[i] = x[sk_old(i)];
+@@ -3475,6 +3909,29 @@
+     for (int i = 0; i < n; i++) x[sk_old(i)] = y[i];
+ }
+ #endif
++#ifdef KBENCH
++// kernel micro-benchmark (not in any shipped build): the harness writes a lower-triangle system into kb_hs(), sets the size
++// and calls one kernel per export; fuel is measured per call
++extern "C" __attribute__((export_name("kb_hs"))) double* kb_hs(void) { return Hs; }
++extern "C" __attribute__((export_name("kb_x"))) double* kb_x(void) { return dxs; }
++extern "C" __attribute__((export_name("kb_set"))) void kb_set(int n, int k) { nfr = k; sc_n = n; }
++extern "C" __attribute__((export_name("kb_chol"))) int kb_chol(int n) { return chol4r<NX>(Hs, n, 0, n); }
++extern "C" __attribute__((export_name("kb_csolve"))) void kb_csolve(int n) { if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs); }
++#if SKYLINE && SKY_FAST
++static double kb_last = 0;
++extern "C" __attribute__((export_name("kb_skb"))) void kb_skb(void) { skf_build(); }
++extern "C" __attribute__((export_name("kb_skc"))) int kb_skc(int j) { bool ok = true; kb_last = skf_col(j, ok); return ok; }
++extern "C" __attribute__((export_name("kb_sks"))) void kb_sks(void) { skf_solve(dxs); }
++extern "C" __attribute__((export_name("kb_cc"))) double kb_cc(int j) { return j < 0 ? kb_comp[-1 - j] : kb_last; }
++extern "C" __attribute__((export_name("kb_tot"))) double kb_tot(void) { return SKY_COST ? sk_tot : 0; }
++#elif SKYLINE
++extern "C" __attribute__((export_name("kb_skb"))) void kb_skb(void) { sky_build(); }
++extern "C" __attribute__((export_name("kb_skc"))) int kb_skc(int j) { return sky_col(j); }
++extern "C" __attribute__((export_name("kb_sks"))) void kb_sks(void) { sky_solve(dxs); }
++extern "C" __attribute__((export_name("kb_cc"))) double kb_cc(int j) { return SKY_COST ? sk_cc[j] : 0; }
++extern "C" __attribute__((export_name("kb_tot"))) double kb_tot(void) { return SKY_COST ? sk_tot : 0; }
++#endif
++#endif
+ static void sc_unit();
+ #ifndef PIPE_FXP
+ #define PIPE_FXP 0               // 1: the planner's fixed work of later frames is at least CU_MID / CU_PHL + CU_TRACK x live tracks
+@@ -3620,7 +4077,15 @@
+ #endif
+             for (int i = 0; i < sc_n; i++) { HH(i, i) += LM_REL * HH(i, i) + 1e-9; dxs[i] = -gs[i]; }
+ #if SKYLINE
+-            sky_build(); sc_done += CU_SKYB * sc_n * sc_n;
++#if SKY_FAST
++            skf_build();
++#else
++            sky_build();
++#endif
++            sc_done += CU_SKYB * sc_n * sc_n;
++#if SKY_COST
++            sc_total += sk_tot - sk_plan; sk_plan = sk_tot; if (sk_dense > 0) sk_ratio = sk_tot / sk_dense;
++#endif
+ #endif
+ #ifdef PROF_CHOL
+             {   static double T[NX * NX]; for (int i = 0; i < sc_n; i++) vcopy(T + i * NX, Hs + i * NX, i + 1);
+@@ -3635,12 +4100,22 @@
+         case SC_CHOL:
+             if (!pipe_ok) { sc_st = SC_SOLVE; break; }
+             if (sc_cur >= sc_n) { sc_st = SC_SOLVE; break; }
++#if SKYLINE && SKY_FAST
++            {   bool ok = true; const double c = skf_col(sc_cur, ok);
++                sc_done += SKY_COST ? c : cu_col(sc_n, sc_cur);
++                if (!ok) { st_fail++; pipe_ok = false; } }
++#else
++#if SKYLINE && SKY_COST
++            sc_done += sk_cc[sc_cur];
++#else
+             sc_done += cu_col(sc_n, sc_cur);
++#endif
+ #if SKYLINE
+             if (!sky_col(sc_cur)) { st_fail++; pipe_ok = false; }
+ #else
+             if (!chol4r<NX>(Hs, sc_n, sc_cur, sc_cur + 1)) { st_fail++; pipe_ok = false; }
+ #endif
++#endif
+             sc_cur++; break;
+         case SC_SOLVE: {
+             bool ok = pipe_ok;
+@@ -3649,10 +4124,12 @@
+                 int nfeat = 0; for (int w = 0; w < MAX_WF; w++) nfeat += fb_on[w];
+                 const double out_px = (OUT_LOW_N > 0 && nfeat < OUT_LOW_N) ? OUT_PX_LOW : OUTPX_;
+                 if (MAH) mah_store(n);
+-#if SKYLINE
++#if SKYLINE && SKY_FAST
++                skf_solve(dxs);
++#elif SKYLINE
+                 sky_solve(dxs);
+ #else
+-                chol_solve(Hs, n, NX, dxs);
++                if (CHOL_SOLVE_FAST) chol_solve_fast(Hs, n, NX, dxs); else chol_solve(Hs, n, NX, dxs);
+ #endif
+                 for (int i = 0; i < n && ok; i++) if (!std::isfinite(dxs[i])) { st_fail++; ok = false; }
+                 if (ok) {

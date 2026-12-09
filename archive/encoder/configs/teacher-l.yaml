@@ -1,0 +1,10 @@
+# teacher L (~96 M parameters): ConvNeXt-Base layout 128-256-512-1024 / 3-3-27-3, optional public ImageNet weights
+name: teacher-l-v1
+group: teacher
+data: {kind: real, index: main, batch_size: 16, workers: 12, real_frac: 0.25, train_domains: [room, warehouse, forest], loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+encoder: {name: convnext, dims: [128, 256, 512, 1024], depths: [3, 3, 27, 3], drop_path: 0.2, ls_init: 1.0e-6,
+          pretrained: 'hf:timm/convnext_base.fb_in22k_ft_in1k'}
+model: {dec_dim: 128, head_dim: 128, attn_dim: 192, pose_dim: 192, emb_img: 256, corr8_dim: 96, corr4_dim: 48, flow_hid: 96, pose_v: 3, fine: true}
+loss: {w: {flow: 0.25}}
+train: {total_steps: 30000, warmup: 1500, lr: 2.0e-4, val_every: 1000, val_batches: 24, amp_dtype: bf16, accum: 2}

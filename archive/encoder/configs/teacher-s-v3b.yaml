@@ -1,0 +1,14 @@
+# v3b: fine-tune of teacher-s-v3 best (step 4000) on snapshot 74c78170 (adds procthor_s3 rooms + more s3wh/s3fo); 4000 steps, lr 2e-4.
+# generators (scenegen warehouses/forests, s3-style rooms; FOV 75-135; motion blur 0-50 ms as a loader option, p 0.5) -- the domain whose metric scale v1/v2 got wrong
+# (dev s3-forest/s3-warehouse and held-out wh6/fo6 read ~2.5x too near).
+# The watcher recovery/teacher_v3_watch.sh pins the snapshot (recovery/main-teacher-v3b.json), fills data.boost_sources with the new
+# train source(s) and launches. Same losses as v2 (depth_scale, depth_tc, decode_frame2, pose_epi).
+# Batch 32 = 8 real (real_frac) + 11 new-source (boost_frac 0.35, extra loader restricted to boost_sources) + 13 domain-balanced.
+name: teacher-s-v3b
+group: teacher
+data: {kind: real, index: /var/tmp/realism-94445/enc/recovery/main-teacher-v3b.json, batch_size: 32, workers: 4, real_frac: 0.25, train_domains: [room, warehouse, forest], loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0, loader: {mblur_p: 0.5, mblur_ms: [0.0, 50.0]}, boost_sources: [ours_s3fo,ours_s3wh,procthor_s3], boost_frac: 0.35}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+encoder: {name: convnext, dims: [40, 80, 160, 320], depths: [2, 2, 6, 2], drop_path: 0.0}
+model: {dec_dim: 64, head_dim: 64, attn_dim: 96, pose_dim: 96, emb_img: 128, corr8_dim: 64, corr4_dim: 32, flow_hid: 64, pose_v: 3, fine: true, decode_frame2: true, pose_epi: true}
+loss: {w: {flow: 0.25, depth_scale: 1.0, depth_tc: 1.0}}
+train: {total_steps: 4000, warmup: 200, lr: 2.0e-4, val_every: 1000, val_batches: 12, heldout_batches: 6, ckpt_minutes: 1, amp_dtype: bf16, init_ckpt: /var/tmp/realism-94445/enc/ckpt/teacher-s-v3/best_step4000_frozen.pt}

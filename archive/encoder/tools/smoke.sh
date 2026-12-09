@@ -1,0 +1,6 @@
+# smoke set: one warehouse, one forest, one HSSD room; 8 flights x 24 s each -> ~480 clips (5 frames) per source (each render < 2 min and < 3 GB GPU: runs without the GPU lock, as BRIEF allows for short smoke jobs)
+cd /var/tmp/realism-94445/enc; source tools/env.sh; export V8_YAW_FREE=1 V8_YAW_SEG=1.2 V8_YAW_HOLD=10 V8_YAW_JIT=0.02 V8_WEAVE_FLO=0.15 V8_WEAVE_FHI=0.6 V8_WEAVE_XY=0.045 V8_WEAVE_Z=0.018 V8_STOP_P=0.3 V8_STOP_LO=1.5 V8_STOP_HI=4 V8_PACE_MOD=0.35 V8_VAR=0.6
+$PY tools/gen_dense.py --out /var/tmp/realism-94445/enc/data/shards/smoke/ours_wh8 --source ours_wh8 --domain warehouse --scene /var/tmp/realism-94445/scenes8/warehouse8-811-000.glb --dur 24 --seed 811 --extra CONNECTION_DISTANCE=4.0 --dump /var/tmp/realism-94445/enc/data/smoke_raw
+$PY tools/gen_dense.py --out /var/tmp/realism-94445/enc/data/shards/smoke/ours_fo8 --source ours_fo8 --domain forest --scene /var/tmp/realism-94445/scenes8/forest8-821-000.glb --dur 24 --seed 821 --extra CONNECTION_DISTANCE=4.0 --dump /var/tmp/realism-94445/enc/data/smoke_raw
+$PY tools/gen_dense.py --out /var/tmp/realism-94445/enc/data/shards/smoke/hssd --source hssd --domain room --scene hssd-train:0 --dur 24 --seed 100 --extra CONNECTION_DISTANCE=4.0 --dump /var/tmp/realism-94445/enc/data/smoke_raw
+echo SMOKE_DONE

@@ -1,0 +1,67 @@
+{
+  "name": "student-S1-g-v1",
+  "group": "student",
+  "seed": 0,
+  "data": {
+    "kind": "real",
+    "index": "/var/tmp/realism-94445/enc/data/index/main-snapshot-63ce6579377511fb.json",
+    "batch_size": 32,
+    "workers": 3,
+    "real_frac": 0.25,
+    "train_domains": [
+      "room",
+      "warehouse",
+      "forest"
+    ],
+    "loader_aug": "full",
+    "crop_scale": [
+      1.0,
+      1.5
+    ],
+    "max_depth": 200.0,
+    "balance": "domain"
+  },
+  "model": {
+    "module": "student.models",
+    "builder": "build_student",
+    "student": "S1",
+    "chans": "g",
+    "qat_start": 600,
+    "aux_dim": 64,
+    "emb_img": 128,
+    "pose_dim": 48,
+    "spec_args": {
+      "nblk": 4
+    }
+  },
+  "aug": {
+    "photometric": false,
+    "grey_p": 0.3,
+    "green_p": 0.2
+  },
+  "loss": {
+    "w": {
+      "flow": 0.25
+    }
+  },
+  "train": {
+    "total_steps": 1200,
+    "warmup": 100,
+    "lr": 0.002,
+    "wd": 0.01,
+    "val_every": 300,
+    "val_batches": 12,
+    "heldout_batches": 8,
+    "amp": false,
+    "panel_n": 4,
+    "channels_last": false,
+    "ckpt_minutes": 1
+  },
+  "experiment": {
+    "index_sha256": "63ce6579377511fbbbee98bc2c3f2f4a97c7f736e24dfe9919baae39b54fefe9",
+    "stage": "prepared-not-launched",
+    "selection": "scene-disjoint val; heldout source currently room only; test never used",
+    "measured_trunk_fuel": 878454,
+    "fuel_note": "~0.9M class, includes reader and eight grid heads; pose tail separately measured when trained"
+  }
+}

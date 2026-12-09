@@ -1,0 +1,24 @@
+--- accuracy2/srcfc/make_ens.py	2026-12-05 13:49:46.291876762 -0800
++++ takeoff/src/make_ens.py	2026-12-05 14:34:11.842791450 -0800
+@@ -82,12 +82,20 @@
+     }}
+     if (m == 0) {{ for (int i = 0; i < VIOBENCH_STATE_VALUES; i++) out[i] = 0; out[6] = 1; return VIOBENCH_STATUS_OK; }}
+     for (int i = 0; i < VIOBENCH_STATE_VALUES; i++) out[i] = s[i] / m;
+-    double qn = std::sqrt(out[3] * out[3] + out[4] * out[4] + out[5] * out[5] + out[6] * out[6]);
++{{FUSE}}    double qn = std::sqrt(out[3] * out[3] + out[4] * out[4] + out[5] * out[5] + out[6] * out[6]);
+     if (!(qn > 1e-12)) {{ out[3] = out[4] = out[5] = 0; out[6] = 1; }} else for (int i = 3; i < 7; i++) out[i] /= qn;
+     return VIOBENCH_STATUS_OK;
+ }}
+ }}
+ ''')
++    code = ''
++    if os.environ.get('ENS_FUSE') == 'dump':   # takeoff: host only, member outputs (13 each, NaN if dead) written to $ENS_DUMP
++        code = '''#ifndef __wasm__
++    { static FILE* fd = nullptr; static bool tried = false; if (!tried) { tried = true; const char* e = getenv("ENS_DUMP"); if (e) fd = fopen(e, "wb"); }
++      if (fd) { for (int k = 0; k < ENS_K; k++) { double z[VIOBENCH_STATE_VALUES]; for (int i = 0; i < VIOBENCH_STATE_VALUES; i++) z[i] = alive[k] ? o[k][i] : NAN; fwrite(z, 8, VIOBENCH_STATE_VALUES, fd); } fflush(fd); } }
++#endif
++'''
++    src[-1] = src[-1].replace('{FUSE}', code)
+     Path(out).write_text('\n'.join(src))
+ 
+ 

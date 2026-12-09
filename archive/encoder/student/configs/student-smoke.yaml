@@ -1,0 +1,10 @@
+# plumbing run on the Milestone-1 smoke index (NOT a generalisation run: its val split is the same scenes)
+name: student-S0-v0
+group: student
+data: {kind: real, index: smoke, batch_size: 32, workers: 10, real_frac: 0.25, train_domains: [room, warehouse, forest],
+       loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0}
+model: {module: student.models, builder: build_student, student: S0, chans: g, qat_start: 1500, aux_dim: 64, emb_img: 128, pose_dim: 96}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+loss: {w: {flow: 0.25}}
+train: {total_steps: 3000, warmup: 200, lr: 2.0e-3, wd: 0.01, val_every: 500, val_batches: 12, heldout_batches: 0, amp: false, panel_n: 4,
+        channels_last: false}

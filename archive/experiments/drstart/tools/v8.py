@@ -1,0 +1,7 @@
+G = (10, 30, 15, 10)
+V['gF s0.8 T1-2'] = dict(cv=1, mode='floor', s0=0.8, T1=1, T2=2, gate=G)
+V['gF s1.0 T1-2'] = dict(cv=1, mode='floor', s0=1.0, T1=1, T2=2, gate=G)
+V['gE s1.0 T1-2'] = dict(cv=1, mode='floor', dir='est', s0=1.0, T1=1, T2=2, gate=G)
+V['mult m2 T2'] = dict(cv=1, mode='mult', m0=2.0, T1=2, T2=2.01, gate=G)
+V['mult m3 T2'] = dict(cv=1, mode='mult', m0=3.0, T1=2, T2=2.01, gate=G)
+V['mult m2 T2 nu<12'] = dict(cv=1, mode='mult', m0=2.0, T1=2, T2=2.01, gate=(10, 30, 12, 10))

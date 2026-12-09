@@ -1,0 +1,15 @@
+V.update({
+ 'oracle_v0_f0_T2-4': dict(v0='true', T1=2, T2=4),
+ 'oracle_v0_f0_T1-2': dict(v0='true', T1=1, T2=2),
+ 'oracle_v0_f0_T3-6': dict(v0='true', T1=3, T2=6),
+ 'zero_f0_T1-2': dict(v0='zero', T1=1, T2=2),
+ 'fwd1.0_f0_T1-2': dict(v0='fwd', s0=1.0, T1=1, T2=2),
+ 'fwd1.0_f0_T2-4': dict(v0='fwd', s0=1.0, T1=2, T2=4),
+ 'fwd1.3_f0_T2-4': dict(v0='fwd', s0=1.3, T1=2, T2=4),
+ 'fwd1.0_avg20_T2-4': dict(v0='fwd', s0=1.0, grav='avg', gN=20, T1=2, T2=4),
+ 'fwd1.0_avg40_T2-4': dict(v0='fwd', s0=1.0, grav='avg', gN=40, T1=2, T2=4),
+ 'fwd1.0_avg80_T2-4': dict(v0='fwd', s0=1.0, grav='avg', gN=80, T1=2, T2=4),
+ 'oracle_v0_avg40_T2-4': dict(v0='true', grav='avg', gN=40, T1=2, T2=4),
+ 'fwd1.0_avg40_T3-6': dict(v0='fwd', s0=1.0, grav='avg', gN=40, T1=3, T2=6),
+ 'fwd1.0_avg40_lam.05_T3-6': dict(v0='fwd', s0=1.0, grav='avg', gN=40, lam=0.05, T1=3, T2=6),
+})

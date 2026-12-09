@@ -1,0 +1,10 @@
+# teacher S on the smoke index, v0b = v0 + stride-2 decoder refinement + Gauss-Newton pose head + thing-only instances
+name: teacher-s-v0b
+group: teacher
+data: {kind: real, index: smoke, batch_size: 32, workers: 12, real_frac: 0.25, train_domains: [room, warehouse, forest],
+       loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0}
+encoder: {name: convnext, dims: [40, 80, 160, 320], depths: [2, 2, 6, 2], drop_path: 0.0}
+model: {dec_dim: 64, head_dim: 64, attn_dim: 96, pose_dim: 96, emb_img: 128, corr8_dim: 64, corr4_dim: 32, flow_hid: 64, pose_v: 3, fine: true}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+loss: {w: {flow: 0.25}}
+train: {total_steps: 5000, warmup: 300, lr: 1.0e-3, val_every: 1000, val_batches: 12, heldout_batches: 0, amp_dtype: bf16, panel_n: 4}

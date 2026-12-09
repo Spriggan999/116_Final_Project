@@ -1,0 +1,9 @@
+# teacher S (~5.9 M parameters): ConvNeXt-style encoder 40-80-160-320 / 2-2-6-2
+name: teacher-s-v1
+group: teacher
+data: {kind: real, index: main, batch_size: 32, workers: 12, real_frac: 0.25, train_domains: [room, warehouse, forest], loader_aug: full, crop_scale: [1.0, 1.5], max_depth: 200.0}
+aug: {photometric: false, grey_p: 0.3, green_p: 0.2}
+encoder: {name: convnext, dims: [40, 80, 160, 320], depths: [2, 2, 6, 2], drop_path: 0.0}
+model: {dec_dim: 64, head_dim: 64, attn_dim: 96, pose_dim: 96, emb_img: 128, corr8_dim: 64, corr4_dim: 32, flow_hid: 64, pose_v: 3, fine: true}
+loss: {w: {flow: 0.25}}
+train: {total_steps: 30000, warmup: 1000, lr: 1.0e-3, val_every: 1000, val_batches: 24, amp_dtype: bf16}
